@@ -1,0 +1,31 @@
+# 忽略puyogo-sample目录
+puyogo-sample/
+
+# 忽略node_modules目录
+node_modules/
+
+# 忽略构建文件
+build/
+dist/
+
+# 忽略环境文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 忽略日志文件
+logs
+*.log
+
+# 忽略IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 忽略操作系统文件
+.DS_Store
+Thumbs.db
