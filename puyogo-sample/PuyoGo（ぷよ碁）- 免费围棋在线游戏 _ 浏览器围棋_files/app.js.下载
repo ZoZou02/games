@@ -1,0 +1,532 @@
+(()=>{var t,e={837:(t,e,s)=>{const n=s(634),i=s(239),o=s(753),a=s(395);class r extends Phaser.GameObjects.Graphics{constructor(t,e){super(t,e),this.size=e.size||5;const s=a.STONE_SIZES[`${this.size}`],n=(800-s*(this.size-1))/2;this.pad=n,this.lines=[],this.stars=[],this.turn=1,this.heatmap=[[],[]],this.rtime=0;for(let t=0;t<this.size;t++)this.lines.push(new Phaser.Geom.Line(n-1,n+t*s,n+s*(this.size-1),n+t*s)),this.lines.push(new Phaser.Geom.Line(n+t*s,n-1,n+t*s,n+s*(this.size-1))),this.heatmap[0].push(Array(this.size).fill(0)),this.heatmap[1].push(Array(this.size).fill(0));if(9===this.size){const t=6;this.stars.push([n+4*s,n+4*s,t]),this.stars.push([n+2*s,n+2*s,t]),this.stars.push([n+6*s,n+2*s,t]),this.stars.push([n+2*s,n+6*s,t]),this.stars.push([n+6*s,n+6*s,t])}if(19===this.size){const t=4;this.stars.push([n+9*s,n+9*s,t]),this.stars.push([n+3*s,n+3*s,t]),this.stars.push([n+15*s,n+3*s,t]),this.stars.push([n+3*s,n+15*s,t]),this.stars.push([n+15*s,n+15*s,t]),this.stars.push([n+9*s,n+3*s,t]),this.stars.push([n+3*s,n+9*s,t]),this.stars.push([n+15*s,n+9*s,t]),this.stars.push([n+9*s,n+15*s,t])}if(7===this.size){const t=6;this.stars.push([n+3*s,n+3*s,t])}if(5===this.size){const t=7;this.stars.push([n+2*s,n+2*s,t])}this.stones=[],this.groups=[],this.sticks=[],this.turnCnt=0,this.stoneHolder=new o(t,{boardSize:this.size}),t.add.graphics(this.stoneHolder),this.waitcnt=0,t.add.existing(this)}addStone(t,e,s=this.turn,o){if(this.waitcnt>0&&!o)return;const a=o||new n(this.scene,t,e,s,this);a.update(this.rtime,0),this.stones.push(a),this.groups.push(a.group),this.turnCnt+=1;const r=[a];for(const[t,e]of[[1,0],[-1,0],[0,1],[0,-1]].entries()){const n=a.pos.x+e[0],i=a.pos.y+e[1],o=this.stones.find((t=>t.pos.x===n&&t.pos.y===i&&"alive"===t.state));if(o&&o.color===s){a.stick(t,1,this.rtime),o.stick([1,0,3,2][t],1,this.rtime);const e=o.group.stones||[];if(o.group===a.group)continue;for(const t of e)a.group.add(t),t.group.clear(),t.group=a.group}o&&r.push(o)}this.checkCosumi(a);for(const t of r)this.checkStick(this.stones,t.pos.x,t.pos.y);this.turn=1-this.turn,this.waitcnt=.2,this.checkShikatu(a)&&this.stones.forEach((t=>this.checkCosumi(t)));for(const[t,e]of[[1,0],[-1,0],[0,1],[0,-1]].entries()){const n=a.pos.x+e[0],o=a.pos.y+e[1],r=a.pos.x+2*e[0],c=a.pos.y+2*e[1],l=this.stones.find((t=>t.pos.x===n&&t.pos.y===o&&"alive"===t.state)),h=this.stones.find((t=>t.pos.x===r&&t.pos.y===c&&"alive"===t.state));if(!l&&h&&h.color===s){const e=[90,90,0,0][t],s=new i(this.scene,this,n,o,a.color,e,.28);this.sticks.push(s)}const d=a.pos.x+2*e[0]+e[1],u=a.pos.y+2*e[1]+e[0],p=a.pos.x+2*e[0]-e[1],f=a.pos.y+2*e[1]-e[0];if(!l&&!h){const s=this.findStone(d,u),l=this.findStone(p,f),h=this.findStone(a.pos.x,a.pos.y,e[1],e[0]),m=this.findStone(a.pos.x,a.pos.y,e[1]+e[0],e[0]+e[1]),y=this.findStone(a.pos.x,a.pos.y,-e[1],-e[0]),v=this.findStone(a.pos.x,a.pos.y,-e[1]+e[0],-e[0]+e[1]),g=[[120,60],[-60,-120],[-30,30],[-30,30]];if(s&&s.color===a.color&&!h&&!m){const s=g[t][0],l=new i(this.scene,this,n,o,a.color,s,.34,-.25*e[1],.25*e[0]);l.relations=[[r,c],[a.pos.x+e[1],a.pos.y+e[0]],[a.pos.x+e[1]+e[0],a.pos.y+e[0]+e[1]]],this.sticks.push(l)}if(l&&l.color===a.color&&!y&&!v){const s=g[t][1],l=new i(this.scene,this,n,o,a.color,s,.34,.25*e[1],-.25*e[0]);l.relations=[[r,c],[a.pos.x-e[1],a.pos.y-e[0]],[a.pos.x-e[1]+e[0],a.pos.y-e[0]+e[1]]],this.sticks.push(l)}}const m=this.sticks.find((t=>t.pos.x===n&&t.pos.y===o));if(m){let t=0;for(const[e,s]of[[1,0],[-1,0],[0,1],[0,-1]].entries())this.findStone(n,o,s[0],s[1])&&(t+=1);t>=3&&(m.destroy(),this.sticks=this.sticks.filter((t=>t!==m)))}}const c=this.sticks.filter((t=>t.pos.x===a.pos.x&&t.pos.y===a.pos.y));c.push(...this.sticks.filter((t=>t.relations.find((t=>t[0]===a.pos.x&&t[1]===a.pos.y)))));for(const t of c)t.destroy(),this.sticks=this.sticks.filter((e=>e!==t));this.updateHeatmap();for(const t of this.groups){const e=t.face.pos;t.face.angle=this.getStoneAngle(e.x,e.y)}}updateHeatmap(){for(let t=0;t<this.size;t++)for(let e=0;e<this.size;e++){let s=[0,0];for(const n of this.stones){const i=n.pos.x-1-t,o=n.pos.y-1-e,a=Math.abs(i)+Math.abs(o);s[n.color]+=Math.max(this.size-a,0)**2}this.heatmap[0][e][t]=s[0],this.heatmap[1][e][t]=s[1]}}changeFace(t,e=!0){const s=[];(e=>{for(const s of this.groups){if("alive"!==s.state)continue;const n=s.face.pos,i=(s.stones[0].color,this.size),o=n.x-1+(n.y-1)*i;e(t[o],s)}})(((t,e)=>{0!==t?(e.tempface=3,s.push(e)):1!==e.face.ftype&&(e.tempface=1)}));for(const t of s)for(const e of t.stones){const s=e.pos;for(const[e,n]of[[1,0],[0,-1],[-1,0],[0,1]].entries()){const e=s.x+n[0],i=s.y+n[1];if(e<1||i<1||e>this.size||i>this.size)continue;const o=this.stones.find((t=>t.pos.x===e&&t.pos.y===i));o&&(o.group!==t&&3!==o.group.face.ftype&&3!==o.group.tempface&&(o.group.tempface=2))}}for(const t of this.groups)t.tempface&&(e?t.face.changeType(t.tempface):t.face.setFtype(t.tempface),delete t.tempface)}getStoneAngle(t,e){let s=0,n=6,i=this.stones.find((s=>s.pos.x===t&&s.pos.y===e));if(!i)return;i=i.color;for(const[o,a]of[[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1],[1,1]].entries()){const r=t-1+a[0],c=e-1+a[1];if(r<0||c<0||r>=this.size||c>=this.size)continue;let l=this.heatmap[Math.abs(i-1)][c][r];o%2==1&&(l/=2),l>s&&(s=l,n=o)}return 45*(8-(n+2)%8)}findStone(t,e,s=0,n=0){return this.stones.find((i=>i.pos.x===t+s&&i.pos.y===e+n&&"alive"===i.state))}stoneCnt(t){return this.stones.filter((e=>e.color===t&&"alive"===e.state)).length}checkCosumi(t){if("alive"!==t.state)return;const e=this.stones.filter((e=>e.color===t.color)),s=[t];for(const[n,i]of[[-1,1],[-1,-1],[1,-1],[1,1]].entries()){const o=t.pos.x+i[0],a=t.pos.y+i[1],r=e.find((t=>t.pos.x===o&&t.pos.y===a&&"alive"===t.state));if(r){if("alive"!==r.state)continue;t.cosumi(n),r.cosumi([2,3,0,1][n]),s.push(r)}}for(const t of s)this.checkStick(this.stones,t.pos.x,t.pos.y)}checkStick(t,e,s){const n=t.find((t=>t.pos.x===e&&t.pos.y===s&&"alive"===t.state));if(!n)return;const i=[0,0,0,0],[o,a,r,c]=[0,1,2,3];for(const[t,e]of[[1,0],[-1,0],[0,1],[0,-1]].entries()){const s=n.pos.x+e[0],o=n.pos.y+e[1],a=this.stones.find((t=>t.pos.x===s&&t.pos.y===o&&"alive"===t.state));a&&(i[t]=a.color===n.color?1:-1)}const l=[[a,r],[a,c],[o,c],[o,r]];for(let t=0;t<4;t++){const e=i[l[t][0]],s=i[l[t][1]];([1,-2].includes(e+s)||-1===e||-1===s)&&n.cosumi(t,-1)}}checkShikatu(){let t=!1;for(let e=0;e<1;e++)for(const e of this.groups){e.checkShikatu(this).length>0&&(e.death(),t=!0)}return t}update(t,e){this.rtime=t,this.waitcnt=Math.max(0,this.waitcnt-e/1e3),this.groups=this.groups.flatMap((s=>s.update(t,e))),this.stones=this.stones.flatMap((s=>s.update(t,e))),this.sticks.forEach((s=>s.update(t,e)))}draw(){this.lineStyle(3,851989,1),this.lines.forEach((t=>this.strokeLineShape(t))),this.fillStyle(0,1),this.stars.forEach((t=>this.fillCircle(t[0],t[1],t[2])))}destroy(){super.destroy(),this.stones.forEach((t=>t.destroy())),this.groups.forEach((t=>t.destroy())),this.sticks.forEach((t=>t.destroy())),this.stoneHolder.destroy()}}t.exports=r},877:(t,e,s)=>{const{detect:n}=s(420);e.hm=()=>{const t=n();return t?t.name:""},e.rQ=()=>!!document.referrer.startsWith("android-app://")||!!window.matchMedia("(display-mode: standalone)").matches,e.gr=()=>{let t=screen&&screen.orientation&&screen.orientation.angle;return void 0===t&&(t=window.orientation),0===t}},395:t=>{t.exports={STONE_SIZES:{5:150,6:125,7:110,8:95,9:85,19:42}}},258:(t,e,s)=>{"use strict";var n=s(80),i=s(112),o=s.n(i),a=s(837),r=s.n(a),c=s(395),l=s.n(c),h=s(131);let d=null;var u=s(877),p=s(408),f=s(168);const m=(0,p.ZF)({apiKey:"AIzaSyBW3Po32Z6F7cCumX1XCc90hTA-dRCaGYs",authDomain:"puyogo-665be.firebaseapp.com",projectId:"puyogo-665be",storageBucket:"puyogo-665be.appspot.com",messagingSenderId:"1097876145135",appId:"1:1097876145135:web:0f6b833aee835175122c1a",measurementId:"G-NG668ZH43V"}),y=(0,f.IH)(m),v=(t,e)=>{(0,f.Kz)(y,t,e)};let g=.25,b=()=>{},x=7,w=1,S=!1,T="ja",k=!1;const M=["5","6","7","8","9","19"],E=["1","2","3","4","5","6","7","8","9"];let $,z,L;const C={env:{printString:t=>{}}},I={ja:{replaytitle:"ぷよ碁リプレイ",notsupported:"非対応ブラウザです<br>WebGL対応の最新のChromeもしくはSafariブラウザをご利用ください",violation:"ルール３<br>同じ形を繰り返すため打てません<br>",violationreason1:"自殺前と後の形は同じです",violationreason2:t=>`${t}手前と同じ形を繰り返してしまいます`,hashtag:"ぷよ碁,PuyoGo,punigo,ぷに碁",sharetext:(t,e,s)=>{let n=`[${x}路 Lv${w}]`;return e>s&&(n+=`${e}対${s}で勝利しました。`),e<s&&(n+=`${e}対${s}で敗北しました。`),e===s&&(n+=`${e}対${s}で引き分けました。`),t&&(n=`[${x}路]`,e>s&&(n+=`${e}対${s}で黒が勝利しました。`),e<s&&(n+=`${e}対${s}で白が勝利しました。`)),n},passed:"パスしました",humanresult:(t,e,s)=>{let n="";return 0===t?(n="白は降参しました<br>",n+="黒の勝ちです🎉"):1===t?(n="黒は降参しました<br>",n+="白の勝ちです🎉"):(n=`${e} - ${s}<br>`,n+=e>s?"黒の勝ちです🎉":e<s?"白の勝ちです🎉":"引き分けです"),n},cpuresult:(t,e,s)=>{let n="";return 0===t?(n="白は降参しました<br>",n+="あなたの勝ちです🎉"):1===t?n="降参しました":(n=`${e} - ${s}<br>`,n+=e>s?"あなたの勝ちです🎉":e<s?"あなたの負けです":"引き分けです"),n},vshuman:"vs 人間",mattaEnd:"１つ前に戻しました"},en:{replaytitle:"PuyoGo (ぷよ碁) Replay",notsupported:"Browser not supported<br>Latest version of Chrome or Safari are supported",violation:"Rule3 Alert<br>You cannot create a position that has occurred previously in the game.<br>",violationreason1:"The same situation will be repeated after suicide.",violationreason2:t=>`The same situation has been repeated ${t} moves ago.`,hashtag:"ぷよ碁,PuyoGo,punigo,ぷに碁",sharetext:(t,e,s)=>{let n=`[${x}x${x} Lv${w}]`;return e>s&&(n+=`Win by ${e}-${s}`),e<s&&(n+=`Lose by ${e}-${s}`),e===s&&(n+=`Draw by ${e}-${s}`),t&&(n=`[${x}x{BOARD_SIZE}]`,e>s&&(n+=`Black win by ${e}-${s}`),e<s&&(n+=`White win by ${e}-${s}`)),n},passed:"passed",humanresult:(t,e,s)=>{let n="";return 0===t?(n="White resigned<br>",n+="Black win🎉"):1===t?(n="Black resigned<br>",n+="White win🎉"):(n=`${e} - ${s}<br>`,n+=e>s?"Black win🎉":e<s?"White win🎉":"Draw"),n},cpuresult:(t,e,s)=>{let n="";return 0===t?(n="White has resigned<br>",n+="You win🎉"):1===t?n="Resigned":(n=`${e} - ${s}<br>`,n+=e>s?"You win🎉":e<s?"You Lose":"Draw"),n},vshuman:"Self Play",mattaEnd:"Took back a move"}},B=(t,...e)=>{const s=I[T];return s&&s[t]?"string"==typeof s[t]?s[t]:s[t](...e):t},U=t=>{let e;for(e=0;e<t.length;e++)t[e]+=t[e-1]||0;const s=Math.random()*t[t.length-1];for(e=0;e<t.length&&!(t[e]>s);e++);return e},_=t=>[...new Float32Array($.memory.buffer,t,x*x+1)],O=(t,e)=>{const s=$.getOnnxBufferPointer(),n=new Float32Array($.memory.buffer,s,82),i=new Float32Array($.memory.buffer,s+328,3);n.set(t),i.set(e)},q=async()=>{const[t,e]=(()=>{const t=new Float32Array($.memory.buffer),e=$.getBoardBufferPointer()/4;return[t.slice(e,e+19),t.slice(e+19,e+1801)]})(),s=new Float32Array(22*x*x).fill(0);for(let t=0;t<22;t++)for(let n=0;n<x*x;n++)s[t*(x*x)+n]=e[81*t+n];$.stoneCnt()<4&&(5===x&&(t[5]=-.6),6===x&&(t[5]=-.5),7===x&&(t[5]=-.4));const n={input_global:new ort.Tensor("float32",t,[1,19]),input_binary:new ort.Tensor("float32",s,[1,22,x,x])};return z.run(n,{batch_size:1,y_size:x,x_size:x})};class P extends o().Scene{constructor(){super("playscene")}async preload(){this.loading=!0,this.cpuThinking=!1,T=document.getElementById("detect-lang").innerHTML,window.addEventListener("puyogo:langchange",(t=>{try{const e=t&&t.detail&&t.detail.lang;e&&(T=e)}catch(t){}}));const t=window.location.search,e=new URLSearchParams(t),s=e.get("size"),n=e.get("lv");window.__PUYOGO_REPLAY_MODE__="rp"===e.get("mode"),window.__PUYOGO_REPLAY_STEP__=0,window.__PUYOGO_REPLAY_PARAMS__={mode:e.get("mode"),kf:e.get("kf"),size:s,lv:n},window.__PUYOGO_REPLAY_MODE__&&(s&&["5","6","7","8","9"].includes(s)||function(){var t=document.getElementById("replay-error");t||(t=document.createElement("div"),t.id="replay-error",t.style="position:fixed;z-index:9999;top:12px;left:12px;right:12px;padding:10px 12px;background:#fff3cd;border:1px solid #ffecb5;color:#664d03;font-size:14px;border-radius:10px;",t.textContent="Replay mode supports size 5-9 only.",document.body.appendChild(t))}(),window.__PUYOGO_REPLAY_DECODE__=function(t){if(!t)return[];try{t=t.replace(/_/g,"/").replace(/-/g,"+");for(var e=window.atob(t),s=[],n=0;n<e.length;n++){var i=e.charCodeAt(n)&255,o=i>>4&15,a=15&i;s.push({x:o,y:a})}return s}catch(t){return[]}}(e.get("kf")),window.__PUYOGO_REPLAY_MOVES__=window.__PUYOGO_REPLAY_DECODE__);if(k=e.get("matta"),x=5,w=1,s&&M.includes(s)){x=Number(s),window.__PUYOGO_REPLAY_MODE__||function(){let t=`${x}路盤`;"ja"!==T&&(t=`${x} x ${x}`),document.querySelector("#bsizemenu").innerHTML=t}();let t=`${x}路盤`;"ja"!==T&&(t=`${x} x ${x}`),document.querySelector("#bsizemenu").innerHTML=t}const i=document.getElementById("vs-choice");for(;i.firstChild;)i.removeChild(i.firstChild);let o=2;9===x&&(o=9),8===x&&(o=9),7===x&&(o=9),6===x&&(o=3),19===x&&(o=0);for(let t=1;t<=o;t++){const e=document.createElement("option");e.text=`vs AI Lv${t}`,e.value=t,t>=6&&(e.text+=" ★"),i.appendChild(e)}const a=document.createElement("option");if(a.text=B("vshuman"),a.value=100,i.appendChild(a),19===x&&(i.value="100"),n&&E.includes(n)&&(w=Number(n),document.getElementById("vs-choice").value=`${w}`),z=await ort.InferenceSession.create("/assets/wasm/b6q.ort"),L=await WebAssembly.instantiateStreaming(fetch("/assets/wasm/main.wasm"),C),g+=.75,b(),$=L.instance.exports,19!==x){$.init(x)}const r=this.add.graphics(),c=this.add.graphics();c.fillStyle(2236962,.6),c.fillRect(240,370,320,50);let l=0,h=!1;const d=()=>{window.jspredictLoaded&&!h&&(g+=.25,h=!0),window.jspredictError&&this.showToast(2e4,window.jspredictError),r.clear(),r.fillStyle(16777215,1);let t=(g-l)/2;t>0&&t<.02&&(t=.02),l+=Math.max(t,0),r.fillRect(250,380,300*l,30),l<.99?setTimeout(d,50):(g=1,this.board.draw(),r.destroy(),c.destroy())};u.rQ,(0,f.xP)(y,f.xP),d(),this.updateMattaTickets()}ready(){return!this.loading&&g>=1&&!this.cpuThinking}getNextBoardAndLevel(){let t=x,e=w;return 5===x?(1===w&&(e=2),2===w&&(e=1,t=6)):6===x?(1===w&&(e=2),2===w&&(e=3),3===w&&(e=1,t=7)):x>=7&&(1===w&&(e=2),2===w&&(e=3)),3!==w||7!==x&&8!==x||(e=1,t=x+1),4!==w||7!==x&&8!==x||(e=5),5!==w||7!==x&&8!==x||(e=4,t=x+1),w>=3&&w<=8&&9===x&&(w>=4?e=w+1:(e=w+1,t=7)),[t,e]}async connectHtml(){document.querySelector("#pass-btn").addEventListener("click",(async()=>{if(this.ready()){if(!await this.action(1,x+1))return;this.updateDOM(),this.cpuAction()}})),d=()=>{this.showUpdate()},document.querySelector("#resign-btn").addEventListener("click",(async()=>{this.ready()&&(v("resign"),this.history.push({x:2,y:x+1}),this.showResult(this.board.turn))})),document.querySelector("#pass-btn-opp").addEventListener("click",(async()=>{await this.action(1,x+1)&&this.updateDOM()})),document.querySelector("#resign-btn-opp").addEventListener("click",(async()=>{this.history.push({x:2,y:x+1}),this.showResult(this.board.turn)}));const t=document.querySelector("#undo-btn");t&&t.addEventListener("click",(async()=>{this.history.length<1||(t.disabled=!0,t.innerHTML='<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>',setTimeout((()=>{t.disabled=!1,t.innerHTML="ja"===T?"1手戻す":"Undo"}),600),setTimeout((async()=>{this.history=this.history.slice(0,this.history.length-1);const t=this.newBoard();for(const e of this.history)await this.actionCore(e.x,e.y,t),t.update(1,0),t.update(1e3,1e3);this.board.destroy(),this.board=t,this.board.draw();const e=this.calcAtariStones();setTimeout((()=>{this.board.changeFace(e),this.updateDOM(),this.showToast(2e3,B("mattaEnd"))}),100),this.updateDOM()}),100))}));const e=document.querySelector("#matta-btn");e.addEventListener("click",(async()=>{if(this.history.length<2)return;let t=localStorage.getItem("mattaTickets");if(t&&Number(t)>0){t=Number(t),t-=1,localStorage.setItem("mattaTickets",t+""),this.updateMattaTickets();const s=e.innerText;e.disabled=!0,e.innerHTML='<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>',setTimeout((()=>{e.disabled=!1,e.innerHTML=s}),600),setTimeout((async()=>{this.history=this.history.slice(0,this.history.length-2);const t=this.newBoard();for(const e of this.history)await this.actionCore(e.x,e.y,t),t.update(1,0),t.update(1e3,1e3);this.board.destroy(),this.board=t,this.board.draw();const e=_($.atariStones());setTimeout((()=>{this.board.changeFace(e),this.updateDOM(),this.showToast(2e3,B("mattaEnd"))}),100),this.updateDOM()}),100)}else{const t=document.getElementById("rewardPopup");showRewardModal(new n.u_(t),this.showToast,this.updateMattaTickets,T)}})),document.querySelector("#update-cancel-btn").addEventListener("click",(async()=>{this.hideUpdate()})),document.querySelector("#update-btn").addEventListener("click",(async()=>{window.location.reload()})),document.querySelector("#replay-cancel-btn").addEventListener("click",(async()=>{this.ReplayModal&&this.ReplayModal.hide()}));const s=()=>{let t=window.location.origin+("ja"===T?"":`/${T}`);if(this.history.length>0){t+=`/?mode=rp&kf=${this.getKifu()}&size=${x}&lv=${w}`}return t},i=()=>{let t="";const e=B("hashtag");let s=window.location.origin+("ja"===T?"":`/${T}`);if(0!==this.history.length){const e=this.board.stoneCnt(0),n=this.board.stoneCnt(1);t=B("sharetext",this.vshuman,e,n);s+=`/?mode=rp&kf=${this.getKifu()}&size=${x}&lv=${w}&v=2`}return{text:t,url:s,hashtags:e}};document.getElementById("twitter-share-button-result").onclick=()=>{const t=i();0!==this.history.length?this.openSite(`https://twitter.com/share?text=${t.text}&hashtags=${t.hashtags}&url=${encodeURIComponent(t.url)}`):this.openSite(`https://twitter.com/share?text=${t.text}&hashtags=${t.hashtags}&url=${encodeURIComponent(window.location.origin+("ja"===T?"":`/${T}`))}`)};const o=document.getElementById("share-button-result");navigator.share?o.onclick=()=>{const t=i();navigator.share({title:B("replaytitle"),text:`${t.text} #${t.hashtags}`,url:t.url})}:(o.style="display: none",o.classList=[]),document.getElementById("replay-btn").onclick=()=>{const kf=this.getKifu();window.location.href=`/?mode=rp&kf=${kf}&size=${x}&lv=${w}`},document.getElementById("newgame-btn").onclick=()=>{this.hideModal(),this.initGame(),this.board.draw()},document.getElementById("nextlv-btn").onclick=()=>{const t=new URLSearchParams(window.location.search),e=this.getNextBoardAndLevel(),s=e[0],n=e[1];s==x&&n==w||(t.set("lv",n),t.set("size",s),window.location.search=t.toString())},document.getElementById("vs-choice").addEventListener("change",(t=>{if("100"===t.target.value){if(this.vshuman=!0,localStorage.setItem("vshuman","true"),w>2){const t=new URLSearchParams(window.location.search);t.delete("lv"),window.location.search=t.toString()}}else{const e=Number(t.target.value);if(this.vshuman=!1,localStorage.setItem("vshuman","false"),w!==e){const t=new URLSearchParams(window.location.search);t.set("lv",e),window.location.search=t.toString()}}}));const a=document.getElementsByTagName("canvas")[0];a.getContext("webgl")||a.getContext("webgl2")||this.showToast(2e4,B("notsupported"))}newBoard(){const t=new(r())(this,{size:x}),e=s=>{if(this.ready()){for(let e of s){const s=Math.floor(e/x)+1,n=e%x+1;t.addStone(n,s,1),t.waitcnt=0,$.action(e,1)}t.turn=1,setTimeout((()=>{t.changeFace(Array(x*x).fill(0))}),100)}else setTimeout((()=>{e(s)}),100)};return 7===x&&(6===w&&e([12]),7===w&&e([18]),8===w&&e([12,36]),9===w&&e([18,30]),10===w&&e([17,31])),8===x&&(6===w&&e([14]),7===w&&e([21]),8===w&&e([14,49]),9===w&&e([21,42])),9===x&&(6===w&&e([24]),7===w&&e([24]),8===w&&e([24]),9===w&&e([24,56])),t}initReplay(){this.board&&this.board.destroy(),$&&19!==x&&$.init(x),this.board=this.newBoard(),this.lastStoneTime=(new Date).getTime(),this.history=[],this.updateDOM(1,0,0),this.waitStarting=!1;try{document.getElementById("vs-choice").style="display: none;",document.getElementById("cpu-status").style="display: none;",document.getElementById("matta-btn").style="display: none;"}catch(t){};try{const t=document.getElementById("replay-controls"),e=document.getElementById("replay-controls-2"),s=document.getElementById("replay-step"),n=document.getElementById("action-buttons-main");t&&(t.style=""),e&&(e.style=""),s&&(s.style=""),n&&(n.style="display:none");}catch(t){};this.replayMoves=Array.isArray(window.__PUYOGO_REPLAY_MOVES__)?window.__PUYOGO_REPLAY_MOVES__:[],this.replayIndex=0,this.replayTimer=null,this.applyReplay();this.bindReplayControls()}initGame(){this.board&&this.board.destroy(),$&&19!==x&&$.init(x),this.board=this.newBoard(),this.lastStoneTime=(new Date).getTime(),this.history=[],this.updateDOM(1,0,0),this.waitStarting=!0,document.getElementById("vs-choice").style="",document.getElementById("cpu-status").style="display: none;",document.getElementById("matta-btn").style="display: none;";const t=document.getElementById("undo-row"),e=document.getElementById("resign-btn"),s=document.getElementById("resign-btn-opp");t&&(t.style.display="none"),e&&(e.style.display=""),s&&(s.style.display="");document.querySelector(".opp-status").style.visibility="visible",document.querySelector("#opp-action").style="display: none;",v("screen_view",{screen_name:`InitGame-${x}`})}create(){v("screen_view",{screen_name:"TopPage"}),this.vshuman="true"===localStorage.getItem("vshuman")||!1,19===x&&(this.vshuman=!0),this.vshuman&&(document.getElementById("vs-choice").value="100"),this.connectHtml(),this.initGame(),window.__PUYOGO_REPLAY_MODE__&&window.initReplayMode&&window.initReplayMode();let t=!1,s=0,n=0;this.input.on("pointerdown",(async e=>{t=!0,s=e.position.x,n=e.position.y}));const e=async(t,e)=>{if($){if(!await this.action(t,e))return;this.updateDOM(),this.vshuman||this.cpuAction()}else b=()=>{this.action(t,e).then((t=>{t&&(this.updateDOM(),this.vshuman||this.cpuAction())}))}};this.input.on("pointerup",(async i=>{if(!this.ready()||!t)return void(t=!1);t=!1,this.board.stoneHolder.setPos(0,0,this.board.turn),this.board.stoneHolder.draw();const s=this.point2address(i.position.x),n=this.point2address(i.position.y);s<1||s>x||n<1||n>x||e(s,n)})),this.input.on("pointermove",(e=>{if(!this.ready())return;const i=e.position.x-s,o=e.position.y-n;Math.hypot(i,o)>10&&(t=!1);const a=this.point2address(e.position.x,.8),r=this.point2address(e.position.y,.8);this.board.stoneHolder.setPos(a,r,this.board.turn),this.board.stoneHolder.draw()})),this.loading=!1}point2address(t,e=1){const s=l().STONE_SIZES[this.board.size],n=(t-this.board.pad+s/2)/s;return 2*Math.abs(n%1-.5)>e?0:Math.floor(n)+1}calcAtariStones(){const t=Array(x*x).fill(0),e=new Set;for(const s of this.board.groups){if("alive"!==s.state||e.has(s))continue;e.add(s);const n=new Set;for(const t of s.stones)for(const e of[[1,0],[-1,0],[0,1],[0,-1]]){const s=t.pos.x+e[0],i=t.pos.y+e[1];if(s<1||s>x||i<1||i>x)continue;this.board.stones.find((t=>t.pos.x===s&&t.pos.y===i&&"alive"===t.state))||n.add(`${s},${i}`)}if(1===n.size){const e=s.face.pos;t[e.x-1+(e.y-1)*x]=1}}return t}async actionCore(t,e,s=this.board){const n=t-1+(e-1)*x;if(n!==x*x){const n=19===x?1-s.turn:$.currentTurn();s.addStone(t,e,n)}else this.board.turn=1-this.board.turn;19!==x&&$.action(n,$.currentTurn())}async action(t,e){if(this.board.waitcnt>0)return!1;const s=t-1+(e-1)*x;if(19!==x){if(0===_($.validMoves($.currentTurn()))[s]){if(1===_($.kouNgPoints())[s]){let t=B("violation");this.showToast(5e3,t)}return!1}}else{if(this.board.stones.find((s=>s.pos.x===t&&s.pos.y===e&&"alive"===s.state)))return!1}if(this.waitStarting&&(this.waitStarting=!1,document.getElementById("vs-choice").style="display: none;",this.vshuman?document.querySelector("#opp-action").style="":(document.getElementById("cpu-status").style="display: flex;",document.querySelector("#opp-action").style="display: none;")),this.history.push({x:t,y:e}),s===x*x)this.showToast(2e3,B("passed"));else{const t=19===x?1-this.board.turn:(-1*$.currentTurn()+1)/2;this.board.stoneHolder.visible=!(!this.vshuman&&0!==t)}if(await this.actionCore(t,e),19!==x){if($.passCnt()>=2)return this.showResult(),!1;const t=_($.atariStones());setTimeout((()=>{this.board.changeFace(t),this.updateDOM()}),100)}else{const t=this.calcAtariStones();setTimeout((()=>{this.board.changeFace(t),this.updateDOM()}),100)}return!0}async predictData(){$.startSearch();let t=150;5===x&&(t=200),6===x&&(w<=2&&(t=100),3===w&&(t=400)),x>=7&&(w>=3&&(t=60),w>=4&&(t=150),w>=5&&(t=400)),x>=8&&(w>=3&&(t=20),w>=4&&(t=80),w>=5&&(t=400)),x>=9&&(6===w&&(t=30),7===w&&(t=90)),x>=19&&(t=10,w>=3&&(t=5),w>=5&&(t=20));for(let e=0;e<t;e++){if(-9937510===$.search(.25)){const t=await q(),e=[...t.output_policy.data.slice(0,x*x+1)];let s=Math.max(...e),n=Math.min(...e);0===s&&(s=1e-12),0===n&&(n=-1e-12);const i=e.map((t=>t>=0?t/s:-t/n)),o=[...t.output_value.data.slice(0,3)];O(i,o),$.setPredictResult()}}return $.getActionProb()}async cpuAction(){this.vshuman||(this.cpuThinking=!0,setTimeout((async()=>{if(this.board.stoneCnt(0)>=this.board.stoneCnt(1)+x**1.7/2)return this.showResult(this.board.turn),void(this.cpuThinking=!1);let t=null;if(w<=1||x>=7&&w<=2){S=!1,$.setBoardData();const e=await q(),s=_($.validMoves($.currentTurn())),n=[...e.output_policy.data.slice(0,x*x+1)];for(let t=0;t<x*x+1;t++)n[t]=Math.max(1e-18,1+(n[t]>0?3*n[t]:n[t]/3))*s[t];const i=n.reduce(((t,e)=>t+e));t=n.map((t=>t/i))}else S=!0,t=[..._(await this.predictData())];let e=await(async()=>($.setBoardData(),[...(await q()).output_value.data]))();const s=t.reduce(((t,e)=>t+e));let n=x*x;if(0!==s){let s=1;5===x&&(s=[.01,4,2,2,2,2,2,2,2,2,2][w]),6===x&&(s=[.01,2,.5,1.5,2,2,2,2,2,2,2,2][w]),x>=7&&(s=[.01,1,1.5,2,2,2,2,2,2,2,2,2][w]),x>=8&&(s=[.01,1,2,1.5,2,2,2,2,2,2,2,2][w]),x>=9&&(s=[.01,.6,1.2,1,1.5,2,2,2,2,2,2,2][w]),x>=19&&(s=[.01,.5,1,1,1.5,2,2,2,2,2,2,2][w]);const i=t.indexOf(Math.max(...t));if(n=U(t.map((t=>Math.pow(t,s)))),n===x*x){n!==i&&(n=i);const o=Math.max(0,e[0]),a=Math.max(1e-4,e[1]);(o/a>.4&&!S||o/a>.3&&t[x*x]<500&&S)&&(t[x*x]=0,n=U(t.map((t=>Math.pow(t,s)))));const r=this.board.stoneCnt(0);this.board.stoneCnt(1)<r&&(w<=6&&o/a>1||w>6&&o>.01)&&(t[x*x]=0,n=U(t.map((t=>Math.pow(t,s)))))}}if(1===$.passCnt()){const t=this.board.stoneCnt(0);this.board.stoneCnt(1)>t&&(n=x*x)}n>=t.length&&(n=t.length-1);const i=n%x+1,o=Math.floor(n/x)+1,a=o===x+1;let r=0;setTimeout((async()=>{var t;a&&(r=400),await(t=r,new Promise((e=>setTimeout(e,t)))),await this.action(i,o),this.updateDOM(),setTimeout((async()=>{this.cpuThinking=!1,this.updateDOM()}),r+300)}),101)}),1e3))}showToast(t,e){const s=new n.FN(document.getElementById("top-toast"),{delay:t});document.getElementById("toast-msg").innerHTML=e,s.show()}showResult(t=-1){const e=this.board.stoneCnt(0),s=this.board.stoneCnt(1),i=document.getElementById("resultPopup");this.modal=new n.u_(i);const o=document.getElementById("result-title"),a=document.getElementById("result-subtitle"),r=document.getElementById("result-reason"),c=document.getElementById("resultText"),l=document.querySelector("#nextlv-btn"),h=document.getElementById("newgame-btn"),d=document.getElementById("twitter-share-button-result"),u=document.getElementById("share-button-result"),p=document.getElementById("result-share-dot"),m="zh"===window.__PUYOGO_LANG__||"zh"===T?"zh":"en"===window.__PUYOGO_LANG__||"en"===T?"en":"ja",y={ja:{dualBlackWin:"黒の勝ち",dualWhiteWin:"白の勝ち",dualDraw:"引き分け",whiteResign:"白が投了を選択",blackResign:"黒が投了を選択",reasonUnfinished:"終局前に終了",reasonCount:"石数で判定",equalStones:"同じ石数",aiWin:"あなたの勝ち",aiLose:"今回は相手の勝ち",youResigned:"あなたが投了を選択",aiResign:"AIが投了を選択",gameNotFinished:"終局前に終了",reasonAdvantage:"優勢で相手が投了",reasonReview:"復盤で局面を確認できます",nextStage:(t,e)=>`次のレベル ${t}路盤 Lv${e}`},en:{dualBlackWin:"Black wins",dualWhiteWin:"White wins",dualDraw:"Draw",whiteResign:"White chose to resign",blackResign:"Black chose to resign",reasonUnfinished:"Ended before final count",reasonCount:"Final stone count",equalStones:"Both sides have equal stones",aiWin:"You win",aiLose:"AI wins",youResigned:"You chose to resign",aiResign:"AI chose to resign",gameNotFinished:"Match ended early",reasonAdvantage:"Opponent resigned from disadvantage",reasonReview:"You can review the board position",nextStage:(t,e)=>`Next Stage ${t}x${t} Lv${e}`},zh:{dualBlackWin:"黑方获胜",dualWhiteWin:"白方获胜",dualDraw:"平局",whiteResign:"白方选择认输",blackResign:"黑方选择认输",reasonUnfinished:"终局前结束",reasonCount:"数子判定",equalStones:"双方同数",aiWin:"你赢了",aiLose:"这局 AI 获胜",youResigned:"你选择认输",aiResign:"AI 选择认输",gameNotFinished:"对局提前结束",reasonAdvantage:"优势局面下对手认输",reasonReview:"可通过复盘查看局面",nextStage:(t,e)=>`下一关 ${t}路 Lv${e}`}}[m];let A="",C="",F="",S=!1,N="draw";if(this.vshuman)0===t?(A=y.dualBlackWin,C=y.whiteResign,F=y.reasonUnfinished,N="draw"):1===t?(A=y.dualWhiteWin,C=y.blackResign,F=y.reasonUnfinished,N="draw"):e>s?(A=y.dualBlackWin,C=`${e} : ${s}`,F=y.reasonCount,N="draw"):e<s?(A=y.dualWhiteWin,C=`${e} : ${s}`,F=y.reasonCount,N="draw"):(A=y.dualDraw,C=y.equalStones,F=y.reasonCount,N="draw");else 0===t?(A=y.aiWin,C=y.aiResign,F=y.reasonAdvantage,S=!0,N="win"):1===t?(A=y.youResigned,C=y.gameNotFinished,F=y.reasonReview,N="resign"):e>s?(A=y.aiWin,C=`${e} : ${s}`,F=y.reasonCount,S=!0,N="win"):e<s?(A=y.aiLose,C=`${e} : ${s}`,F=y.reasonCount,N="lose"):(A=y.dualDraw,C=y.equalStones,F=y.reasonCount,N="draw");i&&i.setAttribute("data-result-tone",N),o&&a&&r?(o.textContent=A,a.textContent=C,r.textContent=F):c&&(c.innerHTML=`<div><strong>${A}</strong></div><div>${C}</div><small>${F}</small>`);let k=!1,b=null;if(!this.vshuman&&S){const t=this.getNextBoardAndLevel(),e=t[0],s=t[1];e!=x||s!=w?(k=!0,b={size:e,lv:s}):k=!1}if(l&&h){if(k&&b)l.style="display:inline-block",l.textContent=y.nextStage(b.size,b.lv),l.classList.add("result-main-btn"),l.classList.remove("result-alt-btn"),h.style="display:inline-block",h.classList.remove("result-main-btn","btn-primary"),h.classList.add("result-alt-btn");else l.style="display: none",h.style="display:inline-block",h.classList.add("result-main-btn","btn-primary"),h.classList.remove("result-alt-btn")}if(d&&u)if(navigator.share)d.style="display:none",u.style="display:inline-flex",p&&(p.style="display:none");else d.style="display:inline-flex",u.style="display:none",p&&(p.style="display:none");v("post_score",{score:e-s,level:x}),this.showModal()}showModal(){if(this.modal.show(),"ios"===u.hm()&&!u.rQ()&&u.gr()){document.getElementById("install-bottom-box").style="display: block;"}}hideModal(){this.modal.hide();document.getElementById("install-bottom-box").style="display: none;"}showUpdate(){if(!u.rQ())return;const t=document.getElementById("updatePopup");this.updateModal=new n.u_(t),this.updateModal.show()}hideUpdate(){this.updateModal.hide()}getKifu(){const t=new ArrayBuffer(this.history.length),e=new Uint8Array(t);for(let t=0;t<this.history.length;t++)e[t]=this.history[t].x<<4|this.history[t].y;return(t=>{const e=String.fromCharCode.apply(null,new Uint8Array(t));return window.btoa(e).replace(/[/]/g,"_").replace(/[+]/g,"-")})(e)}openSite(t){window.open(t)}update(t,e){this.board.update(t,e)}updateDOM(){document.querySelector("#black-score").innerHTML=this.board.stoneCnt(0)+"",document.querySelector("#white-score").innerHTML=this.board.stoneCnt(1)+"";const t=document.querySelector("#black-card"),e=document.querySelector("#white-card");t.classList.contains("card-selected")&&t.classList.remove("card-selected"),e.classList.contains("card-selected")&&e.classList.remove("card-selected"),t.classList.contains("card-disabled")&&t.classList.remove("card-disabled"),e.classList.contains("card-disabled")&&e.classList.remove("card-disabled");const s=document.querySelector("#matta-btn");1===this.board.turn?(document.querySelector("#cpu-status").style="display: none",document.querySelector("#pass-btn").disabled=!1,document.querySelector("#resign-btn").disabled=!1,t.classList.add("card-selected"),e.classList.add("card-disabled"),this.vshuman?(document.querySelector("#pass-btn-opp").disabled=!0,document.querySelector("#resign-btn-opp").disabled=!0):this.history.length>1&&k&&(s.style="",setTimeout((()=>{s.classList.add("is-show")}),300))):(document.querySelector("#pass-btn").disabled=!0,document.querySelector("#resign-btn").disabled=!0,t.classList.add("card-disabled"),e.classList.add("card-selected"),this.vshuman?(document.querySelector("#pass-btn-opp").disabled=!1,document.querySelector("#resign-btn-opp").disabled=!1):(setTimeout((()=>{s.style="display: none",document.querySelector("#cpu-status").style="display: flex;"}),300),s.classList.remove("is-show")))}updateMattaTickets(){let t=localStorage.getItem("mattaTickets");const e=document.querySelector("#matta-btn"),s=e.innerText.indexOf("("),n=e.innerText.slice(0,s<0?e.innerText.length:s);t&&Number(t)>0?e.innerText=`${n}(${t})`:e.innerText=n}}let A;!function(){if("serviceWorker"in navigator&&"undefined"!=typeof window&&window.__PUYOGO_DISABLE_SW__!==!0){const t=new h.ZW("sw.js");t.addEventListener("installed",(t=>{if(t.isUpdate){d&&d()}})),t.register()}}(),document.addEventListener("DOMContentLoaded",(function(){window.game=new(o().Game)({type:o().AUTO,scale:{parent:"game-app",mode:o().Scale.FIT,width:800,height:800},input:{touch:{capture:!1},mouse:{preventDefaultWheel:!1}},resolution:window.devicePixelRatio,pixelArt:!1,backgroundColor:"#deb068",scene:P});window.addEventListener("beforeinstallprompt",(t=>{t.preventDefault(),A=t}))}))},239:(t,e,s)=>{s(837);const n=s(395),i=new Phaser.Display.BaseShader("sitckLine","\nprecision mediump float;\n\nuniform float size;\nuniform vec2 resolution;\nuniform float time;\nuniform float t;\nuniform float delta;\nuniform float angle;\nuniform float vx;\nuniform float vy;\nuniform float len;\nuniform float color;\nvarying vec2 fragCoord;\n\nfloat plot(vec2 st, float wid) {\n  float ang = radians(angle);\n  float dist = distance(st, vec2(0.0, 0.0)) / 10.0;\n  if (dist > len/10.0) {\n    return 0.0;\n  }\n  dist = max(dist +  (0.23 - len) / 7.0, (0.38 - len) / 14.0);\n  float size = dist + wid;\n  size = max(0.0, size - min(0.1, max(0.0, 0.1-t/10.0)));\n  return step(abs(st.y*sin(ang) - st.x*cos(ang)), size);\n}\n\nvoid main(){\n  vec2 st = fragCoord.xy/resolution;\n  vec2 c = st - vec2(0.5-vx, 0.5-vy);\n\n  float pct1 = plot(c, 0.02);\n  vec3 outline = pct1*vec3(0.1,0.1,0.1);\n  float pct2 = plot(c, 0.0);\n  vec3 inner = pct2*vec3(color);\n  vec3 color = pct1*outline + pct2*inner;\n  float pct = max(pct1, pct2);\n\n  gl_FragColor = vec4(color, pct);\n}\n",null,{t:{type:"1f",value:0},delta:{type:"1f",value:0},vx:{type:"1f",value:0},vy:{type:"1f",value:0},angle:{type:"1f",value:0},len:{type:"1f",value:0},color:{type:"1f",value:0}});class o extends Phaser.GameObjects.Shader{constructor(t,e,s,o,a,r,c=1,l=0,h=0){const d=n.STONE_SIZES[e.size],u=(800-d*(e.size-1))/2;super(t,i,u+(s-1)*d,u+(o-1)*d,2*d,2*d),this.pos={x:s,y:o},this.relations=[],this.startTime=null,this.depth=2,this.time=0,this.setUniform("vx.value",l),this.setUniform("vy.value",h),this.setUniform("angle.value",r),this.setUniform("len.value",c),this.setUniform("color.value",[.4,.9][a]),t.add.existing(this)}update(t,e){this.startTime||(this.startTime=t);const s=(t-this.startTime)/1e3;this.time=s,this.setUniform("t.value",s),this.setUniform("delta.value",e/1e3)}}t.exports=o},634:(t,e,s)=>{const n=s(395),i=s(55),o=new Phaser.Display.BaseShader("Stone","\nprecision mediump float;\n\nuniform float size;\nuniform vec2 resolution;\nuniform float time;\nuniform float t;\nuniform vec4 dir; // x,x,y,y\nuniform vec4 dircnt;\nuniform vec4 cosumi;\nuniform vec4 cosumicnt;\nuniform float deathcnt;\nuniform float color;\nvarying vec2 fragCoord;\n\nfloat circularIn(float t) {\n  return 1.0 - sqrt(1.0 - t * t);\n}\nfloat PI = 3.1416;\n\nvec4 stone(vec2 st, float radius, float bkcolor){\n  float pct = 0.0;\n  vec2 c = st - 0.5;\n\n  // purun\n  float u = 0.0;\n  vec2 div = vec2(0.86, 0.86);\n  if (t < 2.0) {\n    div = 0.86 + sin(atan(st.y-0.5, st.x-0.5)*st+t*10.0)*0.05 / (pow(0.6+t, 5.0)+0.4);\n  }\n\n  // 上下左右接続\n  for(int i=0;i<2;i++){\n    float dx = smoothstep(-0.5, 1.5, c.x*dir[i]);\n    float dy = smoothstep(-0.5, 1.5, c.y*dir[i+2]);\n    float dt = t - dircnt[i];\n    if(dt > 0.0) {\n      u = min(-dx*dx*(min(dt/2.0, 0.3)+0.0)*4.1, u);\n    }\n    dt = t - dircnt[i+2];\n    if(dt > 0.0) {\n      u = min(-dy*dy*(min(dt/2.0, 0.3)+0.0)*4.1, u);\n    }\n  }\n  // 斜め接続\n  float outline = 0.03;\n  for(int i=0;i<4;i++){\n    float ct = t - cosumicnt[i];\n    if(ct > 0.0 && cosumi[i] > 0.0){\n      float c1 = sin(atan(c.y,c.x)+PI/4.0+PI/2.0*float(i));\n      float c2 = (smoothstep(0.62,1.2,circularIn(min(0.0,c1))))*0.6;\n      float c3 = u-c2*min(ct/3.0, 0.32)*3.0;\n      if(c3 < u){\n        u = c3;\n      }\n    }\n  }\n\n  pct = length((st - vec2(0.5))/div) + u;\n  // 角は枠なし\n  float outframe = smoothstep(0.66, 0.67, distance(vec2(0,0), c));\n\n  vec4 res = vec4(0.0,0.0,0.0,0.0);\n  if(pct < radius){\n    res = vec4(vec3(0.0), 1.0);\n  }\n  if(pct < radius - 0.04){\n    // if(bkcolor > 0.8){\n    //   res = vec4(vec3(0.96,0.0,0.08), 1.0);\n    // } else {\n    //   res = vec4(vec3(0.0,0.407,0.713), 1.0);\n    // }\n    res = vec4(vec3(bkcolor), 1.0);\n  }\n  return res;\n}\n\nvoid main(){\n  vec2 st = fragCoord.xy/resolution;\n  \n  float r = max(0.0, min(0.48, 0.48 * (1.0 - circularIn(max(0.0,deathcnt-0.6)*6.0))));\n\n  gl_FragColor = stone(st, r, color);\n}\n",null,{dir:{type:"4f",value:{x:0,y:0,z:0,w:0}},dircnt:{type:"4f",value:{x:0,y:0,z:0,w:0}},cosumi:{type:"4f",value:{x:0,y:0,z:0,w:0}},cosumicnt:{type:"4f",value:{x:0,y:0,z:0,w:0}},deathcnt:{type:"1f",value:0},t:{type:"1f",value:0},color:{type:"1f",value:0}});class a extends Phaser.GameObjects.Shader{constructor(t,e,s,a,r,c=!0){Date.now();const l=n.STONE_SIZES[r.size],h=(800-l*(r.size-1))/2;super(t,o,h+(e-1)*l,h+(s-1)*l,100*l/86,100*l/86),this.pos={x:e,y:s},this.color=a,this.board=r,this.startTime=null,this.time=0,this.scene=t,this.group=new i(t,this,r,c),this.depth=1,this.state="alive",this.setUniform("color.value",[.4,.9][a]),c?(this.existing=!0,t.add.existing(this)):this.fastMode=!0}show(){this.existing||(this.existing=!0,this.scene.add.existing(this),this.group.show())}update(t,e){if(!this.existing)return;this.startTime||(this.startTime=t);const s=(t-this.startTime)/1e3;this.time=s,this.setUniform("t.value",s);const n=this.getUniform("deathcnt").value;if("alive"!==this.state){const t=Math.min(1,n+e/1e3);t>n&&this.setUniform("deathcnt.value",t)}return n>=1?(this.state="dead",[]):this}stick(t,e=1,s){let{x:n,y:i,z:o,w:a}=this.getUniform("dir").value;const r=[Math.abs(n),Math.abs(i),Math.abs(o),Math.abs(a)];r[t]=Math.max(e,r[t]),[n,i,o,a]=r;const c=(s-this.startTime)/1e3;this.setUniform("dir.value.x",n),this.setUniform("dir.value.y",-i),this.setUniform("dir.value.z",-o),this.setUniform("dir.value.w",a),this.setUniform(`dircnt.value.${["x","y","z","w"][t]}`,c)}cosumi(t,e=1){let{x:s,y:n,z:i,w:o}=this.getUniform("cosumi").value;const a=[s,n,i,o];let r=a[t]!==e;a[t]=e,[s,n,i,o]=a,this.setUniform("cosumi.value.x",s),this.setUniform("cosumi.value.y",n),this.setUniform("cosumi.value.z",i),this.setUniform("cosumi.value.w",o),r&&this.setUniform(`cosumicnt.value.${["x","y","z","w"][t]}`,this.time)}death(){"alive"===this.state&&(this.setUniform("deathcnt.value",.01),this.state="death",setTimeout((()=>{this.destroy()}),this.fastMode?100:1100))}}t.exports=a},490:(t,e,s)=>{const n=s(395),i=new Phaser.Display.BaseShader("StoneFace","\nprecision mediump float;\n\nuniform float size;\nuniform vec2 resolution;\nuniform float time;\nuniform float t;\nuniform float delta;\nuniform float deathcnt;\nuniform float ftype;\nvarying vec2 fragCoord;\n\nfloat circularIn(float t) {\n  return 1.0 - sqrt(1.0 - t * t);\n}\nfloat smin(float d1, float d2, float k ){\n  float res = exp(-k * d1) + exp(-k * d2);\n  return -log(res) / k;\n}\n\nmat2 rotate2d(float _angle){\n  return mat2(cos(_angle),-sin(_angle),\n              sin(_angle),cos(_angle));\n}\n\nvec4 eye(vec2 st, float radius, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  float pct = length((st - pos)/vec2(1.0, min(dt*6.0, 1.0)));\n  return vec4(0.0,0.0,0.0, smoothstep(pct, pct+0.01, radius));\n}\nvec4 eye2(vec2 st, float radius, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  float pct = length((st - pos)/vec2(1.0, min(dt*6.0, 1.0)));\n  vec4 eye1 = eye(st, radius, vec2(pos.x, pos.y + 0.03));\n  float pct1 = length(st - vec2(pos.x-0.07, pos.y - 0.11));\n  float pct2 = length(st - vec2(pos.x-radius*0.6-0.07, pos.y - 0.12));\n  float cut = 1.0 - step(pos.y - 0.11, st.y);\n  vec4 eye2 = eye(st, radius*0.8, vec2(pos.x, pos.y - 0.11)) + vec4(0.0,0.0,0.0, step(pct1, radius*2.0)*(1.0-step(pct2, radius*2.0))*cut);\n  return max(eye1, eye2);\n}\nvec4 eye3(vec2 st, float radius, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  float pct = length((st - pos)/vec2(1.0, min(dt*6.0, 1.0)));\n  vec4 eye1 = eye(st, radius*1.2, vec2(pos.x, pos.y));\n  vec4 eye2 = eye(st, radius*0.8, vec2(pos.x, pos.y));\n  return eye1 * (1.0 - eye2);\n}\n\nvec4 eyebrow(vec2 st) {\n  float dt = max(0.0, t-0.4);\n  vec2 rotst = rotate2d(1.1)*st;\n  rotst.x -= 0.67;\n  rotst.y -= 0.02;\n  float bx = 1.0 - step(0.014, abs(rotst.x));\n  float by = 1.0 - step(0.09, abs(rotst.y));\n  float pct = bx * by;\n  return vec4(0.0,0.0,0.0, min(pct, dt*6.0));\n}\nvec4 arc(vec2 st, vec2 center, float radius, float thick, float start_ang, float end_ang) {\n\tfloat ang = atan(center.y-st.y, center.x-st.x);\n\tfloat dist = distance(center, st);\n\tfloat s = step(radius, dist) * (1.0 - step(radius+thick, dist));\n\tfloat a = step(start_ang, ang) * (1.0 - step(end_ang, ang));\n\treturn vec4(0.0, 0.0, 0.0, s * a);\n}\nfloat line(vec2 uv, vec2 p1, vec2 p2, float a) {\n  float r = 0.0;\n  float one_px = 1.0 / resolution.x; //not really one px\n  // get dist between points\n  float d = distance(p1, p2);\n  // get dist between current pixel and p1\n  float duv = distance(p1, uv);\n  //if point is on line, according to dist, it should match current uv \n  r = 1.0-floor(1.0-(a*one_px)+distance(mix(p1, p2, clamp(duv/d, 0.0, 1.0)),  uv));\n  float dt = max(0.0, t-0.4);\n  return min(r, dt*3.0);\n}\n\nvec4 mouth(vec2 st, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  vec4 res = arc(st, vec2(0.43, 0.47), 0.05, 0.03, -0.5, 3.1);\n  return min(res, dt*6.0);\n}\nvec4 mouth2(vec2 st, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  vec4 res = arc(st, vec2(0.5, 0.22), 0.14, 0.03, -2.3, -0.8);\n  return min(res, dt*6.0);\n}\nvec4 mouth3(vec2 st, vec2 pos) {\n  float dt = max(0.0, t-0.4);\n  float h1 = step(length(st - pos), 0.2) * (1.0 - step(st.y, pos.y));\n  float h2 = step(length(st - vec2(pos.x, pos.y+0.37)), 0.4);\n  float hin1 = step(length(st - pos), 0.18) * (1.0 - step(st.y, pos.y+0.03));\n  float hin2 = step(length(st - vec2(pos.x, pos.y+0.39)), 0.39);\n  return vec4(0.0, 0.0, 0.0, min(h1 * h2 * (1.0 - hin1*hin2), dt*6.0));\n}\n\nvec4 face1(vec2 st) {\n  vec4 eye = eye(st, 0.05, vec2(0.23, 0.5));\n  vec4 mouth = mouth(st, vec2(0.42, 0.46));\n  return max(eye, mouth);\n}\nvec4 face2(vec2 st) {\n  vec4 eye = eye(st, 0.05, vec2(0.28, 0.5));\n  vec4 mouth = mouth2(st, vec2(0.5, 0.46));\n  vec4 eyebrow = eyebrow(st);\n  return max(eyebrow, max(eye, mouth));\n}\nvec4 face3(vec2 st) {\n  vec4 eye = eye3(st, 0.05, vec2(0.23, 0.5));\n  vec4 mouth = mouth3(st, vec2(0.5, 0.3));\n  return max(eye, mouth) ;\n}\n\nvoid main(){\n  vec2 st = fragCoord.xy/resolution;\n  float aline = 0.0;\n  if(ftype == 3.0){\n    aline = line(st, vec2(0.6, 0.65), vec2(0.6, 0.75), 1.0)\n      + line(st, vec2(0.65, 0.56), vec2(0.65, 0.8), 1.0)\n      + line(st, vec2(0.7, 0.6), vec2(0.7, 0.8), 1.0)\n      + line(st, vec2(0.75, 0.5), vec2(0.75, 0.8), 1.0)\n      + line(st, vec2(0.8, 0.57), vec2(0.8, 0.8), 1.0)\n      + line(st, vec2(0.18, 0.46), vec2(0.18, 0.4), 1.0)\n      + line(st, vec2(0.22, 0.46), vec2(0.22, 0.37), 1.0)\n      + line(st, vec2(0.25, 0.46), vec2(0.25, 0.41), 1.0)\n      + line(st, vec2(0.29, 0.46), vec2(0.29, 0.42), 1.0);\n  }\n  st.x = min(st.x, 1.0 - st.x);\n  vec4 face;\n  if(ftype == 1.0){\n    face = face1(st);\n  }\n  if(ftype == 2.0){\n    face = face2(st);\n  }\n  if(ftype == 3.0){\n    face = face3(st);\n    aline = aline * max(0.0, 1.0-deathcnt*5.0);\n  }\n  face.w = face.w * max(0.0, 1.0-deathcnt*5.0);\n  gl_FragColor = face + vec4(0.0, 0.0, 0.0, aline);\n  // if(gl_FragColor.w > 0.7){\n  //   gl_FragColor.x = 1.0;\n  //   gl_FragColor.y = 1.0;\n  //   gl_FragColor.z = 1.0;\n  // }\n}\n",null,{t:{type:"1f",value:0},delta:{type:"1f",value:0},deathcnt:{type:"1f",value:0},ftype:{type:"1f",value:0}});class o extends Phaser.GameObjects.Shader{constructor(t,e,s,o,a){const r=n.STONE_SIZES[o.size],c=(800-r*(o.size-1))/2;super(t,i,c+(e-1)*r,c+(s-1)*r,100*r/86,100*r/86),this.pos={x:e,y:s},this.startTime=null,this.time=0,this.depth=10,this.ftype=0,this.state="alive",this.scene=t,a?(this.existing=!0,t.add.existing(this)):this.fastMode=!0}show(){this.existing||(this.existing=!0,this.scene.add.existing(this))}update(t,e){if(!this.existing)return;this.startTime||(this.startTime=t);const s=(t-this.startTime)/1e3;this.time=s,this.setUniform("t.value",s),this.setUniform("delta.value",e/1e3);let n=this.getUniform("deathcnt").value;if(n>0){let t=e/1e3;this.fastMode&&(t*=10),this.setUniform("deathcnt.value",Math.min(1,n+t))}n>=.4&&"death"==this.state&&this.destroy()}changeType(t){if(this.ftype===t)return;const e=this.getUniform("deathcnt").value;e>0&&e<.1||(this.state="clear",this.setUniform("deathcnt.value",.1),setTimeout((()=>{this.setFtype(t),this.startTime=null}),this.fastMode?10:150))}setFtype(t){this.ftype=t,this.setUniform("ftype.value",this.ftype),this.setUniform("deathcnt.value",0)}death(){this.state="death",this.setUniform("deathcnt.value",.01)}clear(){this.state="clear",this.setUniform("deathcnt.value",.01)}}t.exports=o},55:(t,e,s)=>{const n=s(490);t.exports=class{constructor(t,e,s,i){this.stones=[e],this.face=new n(t,e.pos.x,e.pos.y,s,i),this.state="alive",i||(this.fastMode=!0)}add(t){this.stones.push(t)}show(){this.face.show()}update(t,e){this.face.update(t,e),"death"===this.state&&e>=1e3&&this.face.destroy();const s=["dead","clear"].includes(this.state);return s&&(this.face.destroy(),this.stones=[]),s?[]:this}checkShikatu(t){if("alive"!==this.state)return[];let e=0;const s=[];for(const n of this.stones)for(const i of[[1,0],[-1,0],[0,1],[0,-1]]){const o=n.pos.x+i[0],a=n.pos.y+i[1];if(o<1||o>t.size||a<1||a>t.size)continue;const r=t.stones.find((t=>t.pos.x===o&&t.pos.y===a&&"alive"===t.state));r?s.includes(r)||s.push(r):e+=1}return 0===e?s:[]}death(){"death"!==this.state&&(this.stones.forEach((t=>t.death())),this.state="death",setTimeout((()=>this.face.clear()),this.fastMode?10:400),setTimeout((()=>{this.state="dead",this.stones=[]}),900))}clear(){"clearing"!==this.state&&(this.state="clearing",setTimeout((()=>this.face.clear()),this.fastMode?10:400),setTimeout((()=>this.state="clear"),900))}destroy(){this.face.destroy(),this.stones=[]}}},753:(t,e,s)=>{const n=s(395);class i extends Phaser.GameObjects.Graphics{constructor(t,e){super(t,e),this.sx=0,this.sy=0,this.boardSize=e.boardSize;const s=n.STONE_SIZES[this.boardSize];this.stoneSize=s,this.pad=(800-s*(this.boardSize-1))/2,this.radius=100*s/86/2.3,this.color=0,t.add.existing(this),this.draw(),this.setPos(0,0,0)}setPos(t,e,s){this.x=this.pad+(t-1)*this.stoneSize,this.y=this.pad+(e-1)*this.stoneSize,this.color=s,this.visible=t>0&&t<=this.boardSize&&e>0&&e<=this.boardSize}draw(){if(this.clear(),this.x<=0&&this.y<=0)return;let t=3355443;0===this.color&&(t=16777215);this.fillStyle(t,.2),this.fillCircle(0,0,this.radius)}}t.exports=i}},s={};function n(t){var i=s[t];if(void 0!==i)return i.exports;var o=s[t]={exports:{}};return e[t](o,o.exports,n),o.exports}n.m=e,t=[],n.O=(e,s,i,o)=>{if(!s){var a=1/0;for(h=0;h<t.length;h++){for(var[s,i,o]=t[h],r=!0,c=0;c<s.length;c++)(!1&o||a>=o)&&Object.keys(n.O).every((t=>n.O[t](s[c])))?s.splice(c--,1):(r=!1,o<a&&(a=o));if(r){t.splice(h--,1);var l=i();void 0!==l&&(e=l)}}return e}o=o||0;for(var h=t.length;h>0&&t[h-1][2]>o;h--)t[h]=t[h-1];t[h]=[s,i,o]},n.n=t=>{var e=t&&t.__esModule?()=>t.default:()=>t;return n.d(e,{a:e}),e},n.d=(t,e)=>{for(var s in e)n.o(e,s)&&!n.o(t,s)&&Object.defineProperty(t,s,{enumerable:!0,get:e[s]})},n.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(t){if("object"==typeof window)return window}}(),n.o=(t,e)=>Object.prototype.hasOwnProperty.call(t,e),n.r=t=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})},n.j="app",(()=>{var t={app:0};n.O.j=e=>0===t[e];var e=(e,s)=>{var i,o,[a,r,c]=s,l=0;if(a.some((e=>0!==t[e]))){for(i in r)n.o(r,i)&&(n.m[i]=r[i]);if(c)var h=c(n)}for(e&&e(s);l<a.length;l++)o=a[l],n.o(t,o)&&t[o]&&t[o][0](),t[o]=0;return n.O(h)},s=self.webpackChunkpuyogo=self.webpackChunkpuyogo||[];s.forEach(e.bind(null,0)),s.push=e.bind(null,s.push.bind(s))})();var i=n.O(void 0,["phaser","vendor"],(()=>n(258)));i=n.O(i)
+window.getReplayBoardSize=function(){var params=window.__PUYOGO_REPLAY_PARAMS__||{};var size=Number(params.size||5);return Number.isFinite(size)&&size>0?size:5;};
+
+window.isReplayBoardMove=function(move,size){return!!move&&move.x>=1&&move.x<=size&&move.y>=1&&move.y<=size;};
+
+window.getReplayMoves=function(){var moves=window.__PUYOGO_REPLAY_MOVES__;if(Array.isArray(moves)&&moves.length>0)return moves;if(Array.isArray(window.__PUYOGO_REPLAY_MOVES_FALLBACK__))return window.__PUYOGO_REPLAY_MOVES_FALLBACK__;var params=window.__PUYOGO_REPLAY_PARAMS__||{};var kf=params.kf;try{if(!kf){var qs=new URLSearchParams(window.location.search);kf=qs.get('kf')||'';}}catch(_){kf='';}if(!kf)return[];try{var b64=(kf+'').replace(/_/g,'/').replace(/-/g,'+');while(b64.length%4!==0)b64+='=';var binary=window.atob(b64);var decoded=[];for(var i=0;i<binary.length;i++){var code=binary.charCodeAt(i);decoded.push({x:(code>>4)&15,y:code&15});}window.__PUYOGO_REPLAY_MOVES_FALLBACK__=decoded;return decoded;}catch(_){return[];}};
+
+window.getReplayMoveType=function(move,size){if(!move)return null;if(window.isReplayBoardMove(move,size))return'board';if(move.x===1&&move.y===size+1)return'pass';if(move.x===2&&move.y===size+1)return'resign';return null;};
+
+window.getReplayEvents=function(){var moves=window.getReplayMoves();var size=window.getReplayBoardSize();var events=[];for(var i=0;i<moves.length;i++){var move=moves[i];var type=window.getReplayMoveType(move,size);if(type)events.push({index:i,move:move,type:type});}return events;};
+
+window.getReplayTotalSteps=function(){return window.getReplayEvents().length;};
+
+window.getReplayLang=function(){var lang=window.__PUYOGO_LANG__||'ja';if(lang!=='ja'&&lang!=='en'&&lang!=='zh')return'ja';return lang;};
+
+window.getReplayText=function(key){var dict={ja:{black:'黒',white:'白',pass:'パス',resign:'降参'},en:{black:'B',white:'W',pass:'Pass',resign:'Resign'},zh:{black:'黑',white:'白',pass:'过',resign:'认输'}};var lang=window.getReplayLang();var table=dict[lang]||dict.ja;return table[key]||key;};
+
+window.makeReplayLogText=function(type,playerText,move){if(type==='board')return playerText+' ('+move.x+','+move.y+')';if(type==='pass')return playerText+' '+window.getReplayText('pass');if(type==='resign')return playerText+' '+window.getReplayText('resign');return'';};
+
+window.isReplayMobileView=function(){try{if(window.__PUYOGO_FORCE_REPLAY_MOBILE__===true)return true;var coarse=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;var noHover=window.matchMedia&&window.matchMedia('(hover: none)').matches;var viewportWidth=Number((window.visualViewport&&window.visualViewport.width)||window.innerWidth||document.documentElement.clientWidth||0);if(coarse||noHover)return true;return viewportWidth>0&&viewportWidth<=1200;}catch(_){return false;}};
+
+window.shouldAutoFollowReplayLog=function(){if(window.__PUYOGO_DISABLE_REPLAY_LOG_AUTOSCROLL__===true)return false;if(window.__PUYOGO_FORCE_REPLAY_LOG_AUTOSCROLL__===true)return true;return!(window.isReplayMobileView&&window.isReplayMobileView());};
+
+window.scrollReplayLogToCurrent=function(currentNode){if(!currentNode)return;var logBox=document.getElementById('replay-log-box');if(!logBox)return;var rowTop=currentNode.offsetTop;var rowBottom=rowTop+currentNode.offsetHeight;var viewTop=logBox.scrollTop;var viewBottom=viewTop+logBox.clientHeight;if(rowTop<viewTop){logBox.scrollTop=rowTop;return;}if(rowBottom>viewBottom){logBox.scrollTop=rowBottom-logBox.clientHeight;}};
+
+window.getReplayLogSignature=function(entries){if(!Array.isArray(entries)||entries.length===0)return'0';var parts=[String(entries.length)];for(var i=0;i<entries.length;i++){var entry=entries[i]||{};parts.push((entry.player||'')+'\u001f'+(entry.text||''));}return parts.join('\u001e');};
+
+window.buildReplayLog=function(listEl,entries){listEl.innerHTML='';var fragment=document.createDocumentFragment();for(var i=0;i<entries.length;i++){(function(step,entry){var li=document.createElement('li');li.className='replay-log-item replay-log-'+entry.player;li.setAttribute('data-step',step+'');li.tabIndex=0;li.setAttribute('role','button');var marker=document.createElement('span');marker.className='replay-log-marker';marker.textContent='';var text=document.createElement('span');text.className='replay-log-text';text.textContent=step+'. '+entry.text;li.appendChild(marker);li.appendChild(text);li.addEventListener('click',function(){if(window.applyReplayStep)window.applyReplayStep(step);});li.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();if(window.applyReplayStep)window.applyReplayStep(step);}});fragment.appendChild(li);})(i+1,entries[i]);}listEl.appendChild(fragment);};
+
+window.setReplayLogCurrentStep=function(listEl,step,isCurrent){if(!listEl||step<=0)return;var node=listEl.querySelector('[data-step=\"'+step+'\"]');if(!node)return;var marker=node.querySelector('.replay-log-marker');if(isCurrent){node.classList.add('is-current');if(marker)marker.textContent='▶';return;}node.classList.remove('is-current');if(marker)marker.textContent='';};
+
+window.stabilizeReplayPageScroll=function(targetY){if(!Number.isFinite(targetY))return;window.scrollTo(0,targetY);if(window.requestAnimationFrame){var keepY=function(){var nowY=Number(window.scrollY||window.pageYOffset||0);if(Math.abs(nowY-targetY)>1)window.scrollTo(0,targetY);};window.requestAnimationFrame(function(){keepY();window.requestAnimationFrame(keepY);});}};
+
+window.updateReplayLog=function(entries,currentStep){var listEl=document.getElementById('replay-log-list');var emptyEl=document.getElementById('replay-log-empty');if(!listEl||!emptyEl)return;if(!Array.isArray(entries))entries=[];var isMobile=window.isReplayMobileView&&window.isReplayMobileView();var pageY=isMobile?Number(window.scrollY||window.pageYOffset||0):0;var state=window.__PUYOGO_REPLAY_LOG_STATE__;if(!state||state.list!==listEl){state={list:listEl,signature:'',currentStep:0};window.__PUYOGO_REPLAY_LOG_STATE__=state;}var signature=window.getReplayLogSignature?window.getReplayLogSignature(entries):String(entries.length);var shouldRebuild=state.signature!==signature||listEl.childElementCount!==entries.length;if(shouldRebuild){window.buildReplayLog(listEl,entries);state.signature=signature;state.currentStep=0;}if(entries.length===0){emptyEl.style.display='block';}else{emptyEl.style.display='none';}var nextStep=Number(currentStep||0);if(!Number.isFinite(nextStep))nextStep=0;nextStep=Math.max(0,Math.min(nextStep,entries.length));var prevStep=Number(state.currentStep||0);if(prevStep!==nextStep||shouldRebuild){if(prevStep>0)window.setReplayLogCurrentStep(listEl,prevStep,false);if(nextStep>0)window.setReplayLogCurrentStep(listEl,nextStep,true);state.currentStep=nextStep;}if(nextStep>0&&window.shouldAutoFollowReplayLog&&window.shouldAutoFollowReplayLog()){var currentNode=listEl.querySelector('[data-step=\"'+nextStep+'\"]');if(currentNode)window.scrollReplayLogToCurrent(currentNode);}if(isMobile){var currentY=Number(window.scrollY||window.pageYOffset||0);if(Math.abs(currentY-pageY)>1){if(window.stabilizeReplayPageScroll)window.stabilizeReplayPageScroll(pageY);else window.scrollTo(0,pageY);}}};
+
+window.ensureReplayLastMoveMarker=function(){var marker=document.getElementById('replay-last-move-marker');var gameApp=document.getElementById('game-app');if(!marker||!gameApp)return marker;if(marker.parentNode!==gameApp){gameApp.appendChild(marker);}if(!gameApp.style.position||gameApp.style.position==='static'){gameApp.style.position='relative';}marker.style.position='absolute';marker.style.pointerEvents='none';marker.style.zIndex='100';return marker;};
+
+window.updateReplayLastMoveMarker=function(scene,events,targetStep,size){var marker=window.ensureReplayLastMoveMarker?window.ensureReplayLastMoveMarker():document.getElementById('replay-last-move-marker');if(!marker)return;if(!(targetStep>0)){marker.style.display='none';return;}var lastEvent=events&&events[targetStep-1];if(!lastEvent||lastEvent.type!=='board'||!lastEvent.move){marker.style.display='none';return;}var gameApp=document.getElementById('game-app');var boardSurface=gameApp?gameApp.querySelector('canvas'):null;var boardHost=boardSurface||gameApp;if(!gameApp||!boardHost){marker.style.display='none';return;}var hostRect=gameApp.getBoundingClientRect();var boardRect=boardHost.getBoundingClientRect();var markerSize=marker.offsetWidth||20;var logicalSize=800;var sceneBoard=scene&&scene.board?scene.board:null;var boardSize=Number(size||5);var pad=sceneBoard?Number(sceneBoard.pad):NaN;var spacing=sceneBoard&&Number(sceneBoard.size)>1?(logicalSize-pad*2)/(Number(sceneBoard.size)-1):NaN;if(!Number.isFinite(pad)||!Number.isFinite(spacing)||spacing<=0){pad=logicalSize/(boardSize+1);spacing=(logicalSize-pad*2)/Math.max(1,boardSize-1);}var logicalX=pad+(lastEvent.move.x-1)*spacing;var logicalY=pad+(lastEvent.move.y-1)*spacing;var scaleX=boardRect.width/logicalSize;var scaleY=boardRect.height/logicalSize;var markerX;var markerY;if(Number.isFinite(scaleX)&&scaleX>0&&Number.isFinite(scaleY)&&scaleY>0&&Number.isFinite(logicalX)&&Number.isFinite(logicalY)){markerX=(boardRect.left-hostRect.left)+logicalX*scaleX-markerSize/2;markerY=(boardRect.top-hostRect.top)+logicalY*scaleY-markerSize/2;}else{var cellWidth=boardRect.width/boardSize;var cellHeight=boardRect.height/boardSize;markerX=(boardRect.left-hostRect.left)+(lastEvent.move.x-1)*cellWidth+cellWidth/2-markerSize/2;markerY=(boardRect.top-hostRect.top)+(lastEvent.move.y-1)*cellHeight+cellHeight/2-markerSize/2;}marker.style.display='block';marker.style.left=markerX+'px';marker.style.top=markerY+'px';};
+
+window.disableReplayBoardInput=function(){if(!window.__PUYOGO_REPLAY_MODE__)return;var gameRoot=document.getElementById('game-app');if(gameRoot){gameRoot.style.pointerEvents='none';gameRoot.style.touchAction='none';gameRoot.setAttribute('aria-disabled','true');}var game=window.game;if(game&&game.input)game.input.enabled=false;var scene=game&&game.scene&&game.scene.scenes&&game.scene.scenes[0];if(scene&&scene.input)scene.input.enabled=false;};
+
+window.initReplayMode=function(){var rc=document.getElementById('replay-controls');var rc2=document.getElementById('replay-controls-2');var rc3=document.getElementById('replay-controls-3');var rs=document.getElementById('replay-step');var rlb=document.getElementById('replay-log-box');var ab=document.getElementById('action-buttons-main');var pb=document.getElementById('pass-btn');var rb=document.getElementById('resign-btn');var ng=document.getElementById('newgame-proxy');var sb=document.querySelector('.score-box');var cs=document.getElementById('cpu-status');if(rc)rc.style.display='flex';if(rc2)rc2.style.display='flex';if(rc3)rc3.style.display='flex';if(rs)rs.style.display='none';if(rlb)rlb.style.display='flex';if(ab)ab.style.display='none';if(pb)pb.style.display='none';if(rb)rb.style.display='none';if(ng)ng.style.display='none';if(sb)sb.style.display='none';if(cs)cs.style.display='none';window.disableReplayBoardInput();var hasKifu=!!((window.__PUYOGO_REPLAY_PARAMS__||{}).kf);var game=window.game;var sceneReady=!!(game&&game.scene&&game.scene.scenes&&game.scene.scenes[0]);var total=window.getReplayTotalSteps();var retry=Number(window.__PUYOGO_REPLAY_INIT_RETRY__||0);if((!sceneReady||(hasKifu&&total===0))&&retry<20){window.__PUYOGO_REPLAY_INIT_RETRY__=retry+1;setTimeout(function(){if(window.initReplayMode)window.initReplayMode();},120);return;}window.__PUYOGO_REPLAY_INIT_RETRY__=0;window.__PUYOGO_REPLAY_TOTAL_STEPS__=total;window.applyReplayStep(0);};
+
+window.applyReplayStep=function(targetStep){var events=window.getReplayEvents();var size=window.getReplayBoardSize();var totalSteps=events.length;window.__PUYOGO_REPLAY_TOTAL_STEPS__=totalSteps;var game=window.game;if(!game||!game.scene)return;var scene=game.scene.scenes[0];if(!scene)return;var board=scene.newBoard();var logEntries=[];var logTurn=1;if(typeof targetStep!=="number")targetStep=0;targetStep=Math.max(0,Math.min(targetStep,totalSteps));for(var j=0;j<events.length;j++){var logEvent=events[j];var logMove=logEvent.move;if(!logMove)continue;var logStoneColor=1-logTurn;var logPlayer=logStoneColor===0?'black':'white';var logPlayerText=window.getReplayText(logPlayer);logEntries.push({text:window.makeReplayLogText(logEvent.type,logPlayerText,logMove),player:logPlayer});if(logEvent.type==='board'||logEvent.type==='pass')logTurn=1-logTurn;if(logEvent.type==='resign')break;}for(var i=0;i<targetStep&&i<events.length;i++){var event=events[i];var move=event.move;if(!move)continue;var stoneColor=1-board.turn;if(event.type==='resign'){break;}if(event.type==='pass'){board.turn=1-board.turn;continue;}if(event.type==='board'&&board&&board.addStone){board.addStone(move.x,move.y,stoneColor);board.waitcnt=0;board.update(1,0);board.update(1000,1000);}}if(scene.board){scene.board.destroy();scene.board=board;board.draw();if(scene.calcAtariStones&&board.changeFace){var atari=scene.calcAtariStones();board.changeFace(atari,false);}}window.__PUYOGO_REPLAY_STEP__=targetStep;window.updateReplayLog(logEntries,targetStep);if(window.updateReplayLastMoveMarker)window.updateReplayLastMoveMarker(scene,events,targetStep,size);if(window.requestAnimationFrame&&window.updateReplayLastMoveMarker){window.requestAnimationFrame(function(){window.updateReplayLastMoveMarker(scene,events,targetStep,size);});}};
+})();
+(function(){
+  function isPlainObject(value){
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isStaticModeUrl(){
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      return params.get('mode') === 'st';
+    } catch (_){
+      return false;
+    }
+  }
+
+  function toInt(value){
+    var n = Number(value);
+    return Number.isInteger(n) ? n : NaN;
+  }
+
+  function normalizeCoordToken(token,label){
+    if(typeof token !== 'string' || !token.trim()){
+      throw new Error(label + ' contains an empty coordinate token.');
+    }
+    var raw = token.trim();
+    var parts = raw.indexOf('_') >= 0 ? raw.split('_') : raw.split(',');
+    if(parts.length !== 2){
+      throw new Error(label + ' has invalid coordinate token: ' + raw);
+    }
+    var x = toInt(parts[0]);
+    var y = toInt(parts[1]);
+    if(!Number.isInteger(x) || !Number.isInteger(y)){
+      throw new Error(label + ' has invalid coordinate token: ' + raw);
+    }
+    return { x: x, y: y };
+  }
+
+  function normalizeCoordValue(coord,label){
+    if(typeof coord === 'string'){
+      return normalizeCoordToken(coord,label);
+    }
+    if(!isPlainObject(coord)){
+      throw new Error(label + ' contains invalid coordinate value.');
+    }
+    var x = toInt(coord.x);
+    var y = toInt(coord.y);
+    if(!Number.isInteger(x) || !Number.isInteger(y)){
+      throw new Error(label + ' contains non-integer coordinates.');
+    }
+    return { x: x, y: y };
+  }
+
+  function normalizeCoordList(value,label){
+    if(value == null || value === ''){
+      return [];
+    }
+    if(typeof value === 'string'){
+      var tokens = value.split(',').map(function(token){ return token.trim(); }).filter(Boolean);
+      var parsedFromString = [];
+      for(var i=0;i<tokens.length;i++){
+        parsedFromString.push(normalizeCoordToken(tokens[i],label));
+      }
+      return parsedFromString;
+    }
+    if(Array.isArray(value)){
+      var parsedFromArray = [];
+      for(var j=0;j<value.length;j++){
+        parsedFromArray.push(normalizeCoordValue(value[j],label));
+      }
+      return parsedFromArray;
+    }
+    throw new Error(label + ' must be a string or array.');
+  }
+
+  function normalizeTurn(value){
+    if(value == null || value === ''){
+      return 'black';
+    }
+    var lower = String(value).trim().toLowerCase();
+    if(lower === 'b' || lower === 'black'){
+      return 'black';
+    }
+    if(lower === 'w' || lower === 'white'){
+      return 'white';
+    }
+    throw new Error('turn must be one of: b, w, black, white.');
+  }
+
+  function validateSize(sizeRaw){
+    var size = toInt(sizeRaw == null || sizeRaw === '' ? 5 : sizeRaw);
+    var allowed = [5,6,7,8,9,19];
+    if(!Number.isInteger(size) || allowed.indexOf(size) < 0){
+      throw new Error('size must be one of: 5,6,7,8,9,19.');
+    }
+    return size;
+  }
+
+  function validateRangeAndCollisions(size,black,white){
+    function ensureRange(list,label){
+      for(var i=0;i<list.length;i++){
+        var c = list[i];
+        if(c.x < 1 || c.x > size || c.y < 1 || c.y > size){
+          throw new Error(label + ' has out-of-range coordinate: ' + c.x + '_' + c.y + ' (size ' + size + ').');
+        }
+      }
+    }
+    ensureRange(black,'b');
+    ensureRange(white,'w');
+
+    var seen = new Set();
+    for(var j=0;j<black.length;j++){
+      var bk = black[j].x + '_' + black[j].y;
+      if(seen.has(bk)){
+        throw new Error('b has duplicate coordinate: ' + bk + '.');
+      }
+      seen.add(bk);
+    }
+    for(var k=0;k<white.length;k++){
+      var wk = white[k].x + '_' + white[k].y;
+      if(seen.has(wk)){
+        throw new Error('Coordinate overlap between black and white: ' + wk + '.');
+      }
+      seen.add(wk);
+    }
+  }
+
+  function normalizeStaticSetupInput(input){
+    if(!isPlainObject(input)){
+      throw new Error('Static setup input must be an object.');
+    }
+    var size = validateSize(input.size);
+    var black = normalizeCoordList(input.black,'b');
+    var white = normalizeCoordList(input.white,'w');
+    var turn = normalizeTurn(input.turn);
+    var lastMove = input.lastMove == null || input.lastMove === '' ? null : normalizeCoordValue(input.lastMove,'last');
+    validateRangeAndCollisions(size,black,white);
+    if(lastMove && (lastMove.x < 1 || lastMove.x > size || lastMove.y < 1 || lastMove.y > size)){
+      throw new Error('last has out-of-range coordinate: ' + lastMove.x + '_' + lastMove.y + ' (size ' + size + ').');
+    }
+    return {
+      size: size,
+      black: black,
+      white: white,
+      turn: turn,
+      lastMove: lastMove
+    };
+  }
+
+  function hideById(id){
+    var el = document.getElementById(id);
+    if(el){
+      el.style.display = 'none';
+    }
+  }
+
+  function showStaticModeError(message){
+    if(!message){
+      return;
+    }
+    var id = 'static-setup-error';
+    var node = document.getElementById(id);
+    if(!node){
+      node = document.createElement('div');
+      node.id = id;
+      node.style = 'position:fixed;z-index:9999;top:12px;left:12px;right:12px;padding:10px 12px;background:#fde8e8;border:1px solid #f5c2c7;color:#842029;font-size:14px;border-radius:10px;';
+      document.body.appendChild(node);
+    }
+    node.textContent = message;
+    window.__PUYOGO_STATIC_ERROR__ = message;
+  }
+
+  function hideStaticModeError(){
+    var node = document.getElementById('static-setup-error');
+    if(node){
+      node.style.display = 'none';
+    }
+    window.__PUYOGO_STATIC_ERROR__ = '';
+  }
+
+  function waitForStaticSceneReady(maxRetry,intervalMs){
+    var retries = Number(maxRetry);
+    var interval = Number(intervalMs);
+    if(!Number.isInteger(retries) || retries <= 0) retries = 180;
+    if(!Number.isInteger(interval) || interval <= 0) interval = 120;
+    return new Promise(function(resolve,reject){
+      var count = 0;
+      function tick(){
+        var game = window.game;
+        var scene = game && game.scene && game.scene.scenes && game.scene.scenes[0];
+        if(scene && typeof scene.newBoard === 'function'){
+          resolve(scene);
+          return;
+        }
+        count += 1;
+        if(count > retries){
+          reject(new Error('Static mode scene is not ready.'));
+          return;
+        }
+        setTimeout(tick, interval);
+      }
+      tick();
+    });
+  }
+
+  function updateStaticLastMoveMarker(scene,lastMove,size){
+    if(typeof window.ensureReplayLastMoveMarker !== 'function'){
+      return;
+    }
+    var marker = window.ensureReplayLastMoveMarker();
+    if(!marker){
+      return;
+    }
+    if(!lastMove){
+      marker.style.display = 'none';
+      return;
+    }
+    var gameApp = document.getElementById('game-app');
+    var boardSurface = gameApp ? gameApp.querySelector('canvas') : null;
+    var boardHost = boardSurface || gameApp;
+    if(!gameApp || !boardHost){
+      marker.style.display = 'none';
+      return;
+    }
+    var hostRect = gameApp.getBoundingClientRect();
+    var boardRect = boardHost.getBoundingClientRect();
+    var markerSize = marker.offsetWidth || 20;
+    var logicalSize = 800;
+    var sceneBoard = scene && scene.board ? scene.board : null;
+    var boardSize = Number(size || (sceneBoard && sceneBoard.size) || 5);
+    var pad = sceneBoard ? Number(sceneBoard.pad) : NaN;
+    var spacing = sceneBoard && Number(sceneBoard.size) > 1 ? (logicalSize - pad * 2) / (Number(sceneBoard.size) - 1) : NaN;
+    if(!Number.isFinite(pad) || !Number.isFinite(spacing) || spacing <= 0){
+      pad = logicalSize / (boardSize + 1);
+      spacing = (logicalSize - pad * 2) / Math.max(1, boardSize - 1);
+    }
+    var logicalX = pad + (lastMove.x - 1) * spacing;
+    var logicalY = pad + (lastMove.y - 1) * spacing;
+    var scaleX = boardRect.width / logicalSize;
+    var scaleY = boardRect.height / logicalSize;
+    var markerX;
+    var markerY;
+    if(Number.isFinite(scaleX) && scaleX > 0 && Number.isFinite(scaleY) && scaleY > 0 && Number.isFinite(logicalX) && Number.isFinite(logicalY)){
+      markerX = (boardRect.left - hostRect.left) + logicalX * scaleX - markerSize / 2;
+      markerY = (boardRect.top - hostRect.top) + logicalY * scaleY - markerSize / 2;
+    } else {
+      var cellWidth = boardRect.width / boardSize;
+      var cellHeight = boardRect.height / boardSize;
+      markerX = (boardRect.left - hostRect.left) + (lastMove.x - 1) * cellWidth + cellWidth / 2 - markerSize / 2;
+      markerY = (boardRect.top - hostRect.top) + (lastMove.y - 1) * cellHeight + cellHeight / 2 - markerSize / 2;
+    }
+    marker.style.display = 'block';
+    marker.style.left = markerX + 'px';
+    marker.style.top = markerY + 'px';
+  }
+
+  function hideStaticModeUI(){
+    hideById('action-buttons-main');
+    hideById('opp-action');
+    hideById('replay-controls');
+    hideById('replay-controls-2');
+    hideById('replay-controls-3');
+    hideById('replay-log-box');
+    hideById('replay-step');
+    hideById('pass-btn');
+    hideById('resign-btn');
+    hideById('newgame-proxy');
+    hideById('cpu-status');
+    var scoreBox = document.querySelector('.score-box');
+    if(scoreBox){
+      scoreBox.style.display = 'none';
+    }
+  }
+
+  function disableStaticBoardInput(){
+    var gameRoot = document.getElementById('game-app');
+    if(gameRoot){
+      gameRoot.style.pointerEvents = 'none';
+      gameRoot.style.touchAction = 'none';
+      gameRoot.setAttribute('aria-disabled','true');
+    }
+    var game = window.game;
+    if(game && game.input){
+      game.input.enabled = false;
+    }
+    var scene = game && game.scene && game.scene.scenes && game.scene.scenes[0];
+    if(scene && scene.input){
+      scene.input.enabled = false;
+    }
+  }
+
+  function collectSnapshotFromBoard(){
+    var game = window.game;
+    var scene = game && game.scene && game.scene.scenes && game.scene.scenes[0];
+    if(!scene || !scene.board){
+      return { error: 'Static board is not ready.' };
+    }
+    var board = scene.board;
+    var stones = Array.isArray(board.stones) ? board.stones : [];
+    var black = [];
+    var white = [];
+    for(var i=0;i<stones.length;i++){
+      var stone = stones[i];
+      if(!stone || stone.state !== 'alive' || !stone.pos){
+        continue;
+      }
+      var coord = { x: Number(stone.pos.x), y: Number(stone.pos.y) };
+      if(stone.color === 0){
+        black.push(coord);
+      } else if(stone.color === 1){
+        white.push(coord);
+      }
+    }
+    var sorter = function(a,b){
+      if(a.y !== b.y) return a.y - b.y;
+      return a.x - b.x;
+    };
+    black.sort(sorter);
+    white.sort(sorter);
+    var staticSetup = window.__PUYOGO_STATIC_SETUP__ || {};
+    var turn = board.turn === 1 ? 'black' : 'white';
+    return {
+      size: Number(staticSetup.size || board.size || 5),
+      black: black,
+      white: white,
+      turn: staticSetup.turn || turn,
+      lastMove: staticSetup.lastMove || null,
+      counts: {
+        black: black.length,
+        white: white.length
+      },
+      pngDataUrl: ''
+    };
+  }
+
+  window.normalizeStaticSetupInput = normalizeStaticSetupInput;
+  window.hideStaticModeUI = hideStaticModeUI;
+  window.disableStaticBoardInput = disableStaticBoardInput;
+  window.waitForStaticSceneReady = waitForStaticSceneReady;
+  window.showStaticModeError = showStaticModeError;
+  window.updateStaticLastMoveMarker = updateStaticLastMoveMarker;
+
+  window.parseStaticSetupFromUrl = function(){
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search || '');
+    } catch (_){
+      return { error: 'Failed to parse URL parameters.' };
+    }
+    try {
+      return normalizeStaticSetupInput({
+        size: params.get('size') || 5,
+        black: params.get('b') || '',
+        white: params.get('w') || '',
+        turn: params.get('turn') || 'b',
+        lastMove: params.get('last') || null
+      });
+    } catch (error){
+      return { error: error && error.message ? error.message : String(error) };
+    }
+  };
+
+  window.applyStaticSetup = async function(input){
+    var normalized;
+    try {
+      normalized = normalizeStaticSetupInput(input);
+    } catch (error){
+      var normalizeError = error && error.message ? error.message : String(error);
+      showStaticModeError(normalizeError);
+      return { error: normalizeError };
+    }
+
+    try {
+      hideStaticModeError();
+      var scene = await waitForStaticSceneReady();
+      var board = scene.newBoard();
+      if(Number(board.size) !== Number(normalized.size)){
+        throw new Error('Board size mismatch. Reload with ?size=' + normalized.size + ' (current board size: ' + board.size + ').');
+      }
+      function placeStones(list,color){
+        for(var i=0;i<list.length;i++){
+          var coord = list[i];
+          board.addStone(coord.x, coord.y, color);
+          board.waitcnt = 0;
+          board.update(1, 0);
+          board.update(1000, 1000);
+        }
+      }
+      placeStones(normalized.black, 0);
+      placeStones(normalized.white, 1);
+      board.turn = normalized.turn === 'white' ? 0 : 1;
+
+      if(scene.board){
+        scene.board.destroy();
+      }
+      scene.board = board;
+      board.draw();
+
+      if(scene.calcAtariStones && board.changeFace){
+        var atari = scene.calcAtariStones();
+        board.changeFace(atari, false);
+      }
+      if(typeof scene.updateDOM === 'function'){
+        try {
+          scene.updateDOM();
+        } catch (_){}
+      }
+
+      window.__PUYOGO_STATIC_SETUP__ = normalized;
+      window.__PUYOGO_STATIC_MODE__ = true;
+      window.__PUYOGO_STATIC_ERROR__ = '';
+      updateStaticLastMoveMarker(scene, normalized.lastMove, normalized.size);
+      if(window.requestAnimationFrame){
+        window.requestAnimationFrame(function(){
+          updateStaticLastMoveMarker(scene, normalized.lastMove, normalized.size);
+        });
+      }
+      hideStaticModeUI();
+      disableStaticBoardInput();
+      return window.getStaticSnapshot();
+    } catch (error){
+      var applyError = error && error.message ? error.message : String(error);
+      showStaticModeError(applyError);
+      return { error: applyError };
+    }
+  };
+
+  window.getStaticSnapshot = function(){
+    return collectSnapshotFromBoard();
+  };
+
+  window.exportStaticSnapshot = function(options){
+    var snapshot = collectSnapshotFromBoard();
+    if(snapshot.error){
+      return snapshot;
+    }
+    var opts = isPlainObject(options) ? options : {};
+    var canvas = document.querySelector('#game-app canvas');
+    var mimeType = typeof opts.mimeType === 'string' && opts.mimeType ? opts.mimeType : 'image/png';
+    var quality = typeof opts.quality === 'number' ? opts.quality : undefined;
+    var pngDataUrl = '';
+    if(canvas && typeof canvas.toDataURL === 'function'){
+      try {
+        pngDataUrl = canvas.toDataURL(mimeType, quality);
+      } catch (_){
+        pngDataUrl = '';
+      }
+    }
+    snapshot.pngDataUrl = pngDataUrl;
+    if(opts.download === true && pngDataUrl){
+      var filename = typeof opts.filename === 'string' && opts.filename ? opts.filename : 'static-board.png';
+      var anchor = document.createElement('a');
+      anchor.href = pngDataUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    }
+    return snapshot;
+  };
+
+  window.initStaticModeFromUrl = function(){
+    if(!isStaticModeUrl()){
+      return false;
+    }
+    hideStaticModeUI();
+    disableStaticBoardInput();
+    var parsed = window.parseStaticSetupFromUrl();
+    if(parsed && parsed.error){
+      showStaticModeError(parsed.error);
+      return false;
+    }
+    window.applyStaticSetup(parsed);
+    return true;
+  };
+
+  if(isStaticModeUrl()){
+    window.__PUYOGO_STATIC_MODE__ = true;
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', function(){
+        window.initStaticModeFromUrl();
+      }, { once: true });
+    } else {
+      window.initStaticModeFromUrl();
+    }
+  } else {
+    window.__PUYOGO_STATIC_MODE__ = false;
+  }
+})();

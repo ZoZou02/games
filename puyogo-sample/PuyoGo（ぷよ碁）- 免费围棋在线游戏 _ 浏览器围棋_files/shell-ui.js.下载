@@ -1,0 +1,1679 @@
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'puyogo.lang';
+
+  function parsePathForLangAndSize() {
+    var path = window.location.pathname;
+    var parts = path.split('/').filter(Boolean);
+    var res = { lang: null, size: null };
+
+    if (parts.length > 0) {
+      if (['en', 'ja', 'zh'].indexOf(parts[0]) !== -1) {
+        res.lang = parts[0];
+        if (parts.length > 1) {
+          var m = parts[1].match(/^(\d+)x\d+$/);
+          if (m) res.size = m[1];
+        }
+      } else {
+        var m = parts[0].match(/^(\d+)x\d+$/);
+        if (m) res.size = m[1];
+      }
+    }
+    return res;
+  }
+
+  function getUrlFor(lang, size) {
+    var l = lang || window.__PUYOGO_LANG__ || 'ja';
+    var s = size;
+    if (l === 'ja' && !s) return '/';
+    var path = '/';
+    if (l) path += l + '/';
+    if (s) path += s + 'x' + s + '/';
+    return path;
+  }
+
+  function getCookie(name) {
+    try {
+      var value = '; ' + document.cookie;
+      var parts = value.split('; ' + name + '=');
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    } catch (_) {}
+    return null;
+  }
+
+  function getSavedLang() {
+    try {
+      var pathInfo = parsePathForLangAndSize();
+      if (pathInfo.lang) return pathInfo.lang;
+
+      var savedLang = localStorage.getItem(STORAGE_KEY);
+      if (savedLang) return savedLang;
+      
+      var geoLang = getCookie('puyogo-geo-lang');
+      if (geoLang) return geoLang;
+
+      return detectBrowserLang();
+    } catch (_) {
+      return 'en';
+    }
+  }
+
+  function detectBrowserLang() {
+    try {
+      var lang = (navigator.language || '').toLowerCase();
+      if (lang.indexOf('zh') === 0) return 'zh';
+      if (lang.indexOf('ja') === 0) return 'ja';
+      return 'en';
+    } catch (_) {
+      return 'en';
+    }
+  }
+
+  function setSavedLang(lang) {
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch (_) {}
+  }
+
+  function setDocLang(lang) {
+    var html = document.documentElement;
+    if (!html) return;
+    if (lang === 'zh') {
+      html.lang = 'zh-CN';
+    } else {
+      html.lang = lang;
+    }
+    html.setAttribute('data-lang', lang);
+  }
+
+  (function bootstrapDetectLang() {
+    var pathInfo = parsePathForLangAndSize();
+    if (pathInfo.size) {
+      try {
+        var url = new URL(window.location.href);
+        if (url.searchParams.get('size') !== pathInfo.size) {
+          url.searchParams.set('size', pathInfo.size);
+          window.history.replaceState(null, '', url.href);
+        }
+      } catch (_) {}
+    }
+
+    var lang = getSavedLang();
+    setDocLang(lang);
+
+    var el = document.getElementById('detect-lang');
+    if (el) el.textContent = lang;
+
+    window.__PUYOGO_LANG__ = lang;
+  })();
+
+  function applyShellI18n(lang) {
+    var dict = {
+      ja: {
+        seo_h1: 'ぷよ碁（PuyoGo）- 無料囲碁オンラインゲーム',
+        nav_howto: '遊び方',
+        nav_blog: 'Blog',
+        nav_library: 'ゲームライブラリ',
+        label_board: '盤',
+        label_lang: '言語',
+        label_level: 'レベル',
+        lang_ja: '日本語',
+        lang_en: 'English',
+        lang_zh: '中文',
+        btn_pass: 'パス',
+        btn_resign: '降参',
+        btn_newgame: '新対局',
+        btn_more: 'その他',
+        status_thinking: '思考中...',
+        rules_title: '4つのルール',
+        rule1_title: 'ルール１',
+        rule1_desc: '黒石と白石を順番に置く(パスも可)',
+        rule2_title: 'ルール２',
+        rule2_desc: '上下左右をふさがれた石は消えてしまう',
+        rule3_title: 'ルール３',
+        rule3_desc: '同じ局面を繰り返すことは禁止',
+        rule4_title: 'ルール４',
+        rule4_desc: 'お互いがパスしたらゲーム終了。石の数が多いほうの勝ち',
+        faq_title: 'よくある質問（FAQ）',
+        faq_q1: 'Q1. この囲碁ゲームは本当に無料ですか？',
+        faq_a1: 'はい、PuyoGo (ぷよ碁)の囲碁ゲームは<strong>完全無料</strong>でご利用いただけます。登録やダウンロードは不要で、ブラウザからすぐに囲碁をプレイできます。',
+        faq_q2: 'Q2. 初心者でも囲碁を楽しめますか？',
+        faq_a2: 'もちろんです。PuyoGo (ぷよ碁)は<strong>初心者向けの囲碁ゲーム</strong>として設計されており、シンプルな操作と分かりやすい盤面で、囲碁が初めての方でも安心して遊べます。',
+        faq_q3: 'Q3. 一人用で囲碁をプレイすることはできますか？',
+        faq_a3: 'はい、<strong>一人用の囲碁ゲーム</strong>としてCPU対戦が可能です。自分のペースでじっくり練習したい方におすすめです。',
+        faq_q4: 'Q4. オンライン対戦には対応していますか？',
+        faq_a4: '現在は一人用プレイが中心ですが、今後<strong>オンライン対戦囲碁</strong>にも対応予定です。最新情報は当サイトで随時お知らせします。',
+        faq_q5: 'Q5. スマホやタブレットでも遊べますか？',
+        faq_a5: 'はい、PuyoGo (ぷよ碁)は<strong>ブラウザ対応の囲碁ゲーム</strong>です。PCはもちろん、スマートフォンやタブレットからも快適にプレイできます。',
+        faq_q6: 'Q6. 囲碁のルールを知らなくても大丈夫ですか？',
+        faq_a6: 'はい。基本的な囲碁のルールを知らなくても、実際にプレイしながら自然に覚えられます。初心者向けガイドも今後追加予定です。',
+        faq_q7: 'Q7. ぷよ碁、PuyoGo、puyogo、punigo、ぷに碁は同じですか？',
+        faq_a7: 'はい、すべて同じサービスです。<strong>囲碁無料ゲーム</strong>として、表記ゆれ（ぷよ碁 / PuyoGo / puyogo / punigo / ぷに碁）が使われることがあります。',
+        btn_replay: '振り返る',
+        btn_prev: '前へ',
+        btn_next: '次へ',
+        btn_auto: '自動',
+        btn_stop: '停止',
+        btn_reset: 'リセット',
+        btn_back_game: '新对局',
+        replay_log_title: '回合日志',
+        replay_log_empty: '点击按钮开始复盘',
+        replay_end_text: '当前对局已播放完毕',
+        btn_replay_from_start: '重播',
+        btn_confirm: '确认',
+        btn_playagain: 'もう一度遊ぶ',
+        btn_share_x: 'Xへポスト',
+        btn_share: '共有',
+        install_desc: 'ぷよ碁アプリをホーム画面へ追加することができます',
+        install_btn: '追加する',
+        install_bottom_tip: 'から「ホーム画面に追加」を選択してぷよ碁アプリを追加できます ※safariのみ対応',
+        vs_human: 'vs 人間',
+        footer_blog: 'ブログ',
+        footer_privacy: 'プライバシー',
+        footer_guideline: '配信ガイドライン',
+        board_5: '5路盤',
+        board_6: '6路盤',
+        board_7: '7路盤',
+        board_8: '8路盤',
+        board_9: '9路盤',
+        board_19: '19路盤'
+      },
+      en: {
+        seo_h1: 'PuyoGo (ぷよ碁) - Free Online Go Game',
+        nav_howto: 'How To',
+        nav_blog: 'Blog',
+        nav_library: 'Game Library',
+        label_board: 'Board',
+        label_lang: 'Language',
+        label_level: 'Level',
+        lang_ja: 'Japanese',
+        lang_en: 'English',
+        lang_zh: 'Chinese',
+        btn_pass: 'Pass',
+        btn_resign: 'Resign',
+        btn_newgame: 'New Game',
+        btn_more: 'More',
+        status_thinking: 'Thinking...',
+        rules_title: '4 Rules',
+        rule1_title: 'Rule 1',
+        rule1_desc: 'Place black and white stones alternately (passing allowed)',
+        rule2_title: 'Rule 2',
+        rule2_desc: 'Stones surrounded on all sides are captured',
+        rule3_title: 'Rule 3',
+        rule3_desc: 'Repeating the same board position is forbidden',
+        rule4_title: 'Rule 4',
+        rule4_desc: 'Game ends when both pass. The side with more stones wins',
+        faq_title: 'Frequently Asked Questions (FAQ)',
+        faq_q1: 'Q1. Is this Go game really free?',
+        faq_a1: 'Yes, PuyoGo (ぷよ碁) is a <strong>completely free</strong> browser Go game. No sign-up or download is required, and you can start playing immediately.',
+        faq_q2: 'Q2. Can beginners enjoy this Go game?',
+        faq_a2: 'Absolutely. PuyoGo (ぷよ碁) is designed as a <strong>beginner-friendly Go game</strong> with simple controls and a clear board, so even first-time players can enjoy it with confidence.',
+        faq_q3: 'Q3. Can I play Go in single-player mode?',
+        faq_a3: 'Yes. You can play against the CPU as a <strong>single-player Go game</strong>, which is great for practicing at your own pace.',
+        faq_q4: 'Q4. Does it support online matches?',
+        faq_a4: 'Single-player is the main mode right now, but <strong>online Go matches</strong> are planned for future updates. We will share the latest news on this site.',
+        faq_q5: 'Q5. Can I play on a smartphone or tablet?',
+        faq_a5: 'Yes. PuyoGo (ぷよ碁) is a <strong>browser-based Go game</strong>, so you can play comfortably on PC, smartphone, and tablet.',
+        faq_q6: 'Q6. Is it okay if I do not know Go rules yet?',
+        faq_a6: 'Yes. Even if you do not know the basic rules of Go, you can learn naturally while playing. A beginner guide is also planned.',
+        faq_q7: 'Q7. Are ぷよ碁, PuyoGo, puyogo, punigo, and ぷに碁 the same?',
+        faq_a7: 'Yes. They all refer to the same game. As a <strong>free online Go game</strong>, you may see spelling variants such as ぷよ碁 / PuyoGo / puyogo / punigo / ぷに碁.',
+        btn_replay: 'Replay',
+        btn_prev: 'Prev',
+        btn_next: 'Next',
+        btn_auto: 'Auto',
+        btn_stop: 'Stop',
+        btn_reset: 'Reset',
+        btn_back_game: 'New Game',
+        replay_log_title: 'Move Log',
+        replay_log_empty: 'Use controls to start replay',
+        replay_end_text: 'Replay has finished',
+        btn_replay_from_start: 'Replay',
+        btn_confirm: 'Confirm',
+        btn_playagain: 'Play Again',
+        btn_share_x: 'Post to X',
+        btn_share: 'Share',
+        install_desc: 'You can add this app to your Home Screen',
+        install_btn: 'Add',
+        install_bottom_tip: 'Tap the share icon and choose \"Add to Home Screen\" to install. (Safari only)',
+        vs_human: 'vs Human',
+        footer_blog: 'Blog',
+        footer_privacy: 'Privacy',
+        footer_guideline: 'Guideline',
+        board_5: '5\u00D75 board',
+        board_6: '6\u00D76 board',
+        board_7: '7\u00D77 board',
+        board_8: '8\u00D78 board',
+        board_9: '9\u00D79 board',
+        board_19: '19\u00D719 board'
+      },
+      zh: {
+        seo_h1: 'PuyoGo（ぷよ碁）- 免费围棋在线游戏',
+        nav_howto: '规则',
+        nav_blog: 'Blog',
+        nav_library: '游戏库',
+        label_board: '棋盘',
+        label_lang: '语言',
+        label_level: '等级',
+        lang_ja: '日语',
+        lang_en: '英语',
+        lang_zh: '中文',
+        btn_pass: '过',
+        btn_resign: '认输',
+        btn_newgame: '新对局',
+        btn_more: '更多',
+        status_thinking: '思考中...',
+        rules_title: '四条规则',
+        rule1_title: '规则一',
+        rule1_desc: '黑子白子轮流落子（可过）',
+        rule2_title: '规则二',
+        rule2_desc: '四周被堵的棋子会被吃掉',
+        rule3_title: '规则三',
+        rule3_desc: '禁止重复之前出现过的局面',
+        rule4_title: '规则四',
+        rule4_desc: '双方都过则终局，棋子多的一方获胜',
+        faq_title: '常见问题（FAQ）',
+        faq_q1: 'Q1. 这个围棋游戏真的是免费的吗？',
+        faq_a1: '是的，PuyoGo (ぷよ碁) 围棋游戏可<strong>完全免费</strong>使用。无需注册或下载，打开浏览器即可马上开始对局。',
+        faq_q2: 'Q2. 新手也能轻松玩围棋吗？',
+        faq_a2: '当然可以。PuyoGo (ぷよ碁) 是按<strong>新手友好的围棋游戏</strong>思路设计的，操作简单、棋盘清晰，即使第一次接触围棋也能安心上手。',
+        faq_q3: 'Q3. 可以一个人玩围棋吗？',
+        faq_a3: '可以。你可以把它当作<strong>单人围棋游戏</strong>来玩，支持与 CPU 对战，适合按自己的节奏慢慢练习。',
+        faq_q4: 'Q4. 支持在线对战吗？',
+        faq_a4: '目前以单人玩法为主，后续计划加入<strong>在线围棋对战</strong>。最新动态会在本站持续更新。',
+        faq_q5: 'Q5. 手机和平板也能玩吗？',
+        faq_a5: '可以，PuyoGo (ぷよ碁) 是<strong>浏览器可玩的围棋游戏</strong>。不仅支持 PC，在手机和平板上也能流畅体验。',
+        faq_q6: 'Q6. 不懂围棋规则也没关系吗？',
+        faq_a6: '没关系。即使不了解基础规则，也可以在实战中自然学会。后续也会补充新手向引导内容。',
+        faq_q7: 'Q7. ぷよ碁、PuyoGo、puyogo、punigo、ぷに碁、噗尼围棋、小猫围棋是同一个吗？',
+        faq_a7: '是的，都是同一款游戏的不同写法。作为<strong>免费围棋游戏</strong>，常见别名包括 ぷよ碁 / PuyoGo / puyogo / punigo / ぷに碁 / 噗尼围棋 / 小猫围棋。',
+        btn_replay: '复盘',
+        btn_prev: '上一步',
+        btn_next: '下一步',
+        btn_auto: '自动',
+        btn_stop: '停止',
+        btn_reset: '重置',
+        btn_back_game: '新对局',
+        replay_log_title: '回合日志',
+        replay_log_empty: '点击按钮开始复盘',
+        replay_end_text: '当前对局已播放完毕',
+        btn_replay_from_start: '重播',
+        btn_confirm: '确认',
+        btn_playagain: '再来一局',
+        btn_share_x: '分享到X',
+        btn_share: '分享',
+        install_desc: '可以将应用添加到主屏幕',
+        install_btn: '添加',
+        install_bottom_tip: '点击分享图标，选择“添加到主屏幕”即可安装（仅支持Safari）',
+        vs_human: '双人对战',
+        footer_blog: '博客',
+        footer_privacy: '隐私',
+        footer_guideline: '直播规范',
+        board_5: '5路棋盘',
+        board_6: '6路棋盘',
+        board_7: '7路棋盘',
+        board_8: '8路棋盘',
+        board_9: '9路棋盘',
+        board_19: '19路棋盘'
+      }
+    };
+
+    var t = dict[lang] || dict.ja;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (k && t[k]) nodes[i].textContent = t[k];
+    }
+    var htmlNodes = document.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < htmlNodes.length; j++) {
+      var hk = htmlNodes[j].getAttribute('data-i18n-html');
+      if (hk && t[hk]) htmlNodes[j].innerHTML = t[hk];
+    }
+
+    var langBtn = document.getElementById('lang-menu-btn');
+    if (langBtn) {
+      langBtn.textContent = t['lang_' + lang] || lang.toUpperCase();
+    }
+
+    var sizeBtn = document.getElementById('bsizemenu');
+    if (sizeBtn) {
+      var pathInfo = parsePathForLangAndSize();
+      var urlParams = new URLSearchParams(window.location.search);
+      var size = pathInfo.size || urlParams.get('size') || '5';
+      var boardKey = 'board_' + size;
+      if (t[boardKey]) {
+        sizeBtn.textContent = t[boardKey];
+      }
+
+      var boardSizes = ['5', '6', '7', '8', '9', '19'];
+      for (var i = 0; i < boardSizes.length; i++) {
+        var boardSize = boardSizes[i];
+        var link = document.getElementById('choice-' + boardSize);
+        if (link) {
+          link.href = getUrlFor(lang, boardSize);
+        }
+      }
+    }
+  }
+
+  function bindLangMenu() {
+    var menu = document.getElementById('lang-menu');
+    if (!menu) return;
+    menu.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest && e.target.closest('[data-lang]');
+      if (!btn) return;
+      var lang = btn.getAttribute('data-lang');
+      if (!lang) return;
+      switchLanguageInPlace(lang);
+    });
+  }
+
+  function switchLanguageInPlace(lang) {
+    if (lang !== 'ja' && lang !== 'en' && lang !== 'zh') return;
+
+    setSavedLang(lang);
+    window.__PUYOGO_LANG__ = lang;
+    setDocLang(lang);
+
+    var detectEl = document.getElementById('detect-lang');
+    if (detectEl) detectEl.textContent = lang;
+
+    applyShellI18n(lang);
+    buildLevelMenuFromSelect(lang);
+
+    try {
+      var pathInfo = parsePathForLangAndSize();
+      var currentSize = pathInfo.size || (new URLSearchParams(window.location.search)).get('size');
+      var targetUrl = getUrlFor(lang, currentSize);
+      if (window.location.search) targetUrl += window.location.search;
+      if (window.location.hash) targetUrl += window.location.hash;
+      window.history.replaceState(null, '', targetUrl);
+    } catch (_) {}
+
+    try {
+      window.dispatchEvent(new CustomEvent('puyogo:langchange', { detail: { lang: lang } }));
+    } catch (_) {}
+  }
+
+  function bindNewGameProxy() {
+    var proxy = document.getElementById('newgame-proxy');
+    if (!proxy) return;
+    proxy.addEventListener('click', function () {
+      try {
+        if (window.Phaser && Phaser.Scene && Phaser.Scene.prototype && !Phaser.Scene.prototype.modal) {
+          Phaser.Scene.prototype.modal = { hide: function () {} };
+        }
+      } catch (_) {}
+
+      var btn = document.getElementById('newgame-btn');
+      if (btn && typeof btn.onclick === 'function') {
+        try {
+          btn.onclick();
+          return;
+        } catch (_) {}
+      }
+      if (btn) btn.click();
+    });
+  }
+
+  function installZhPatch() {
+    var chunkGlobal = self.webpackChunkpuyogo = self.webpackChunkpuyogo || [];
+
+    chunkGlobal.push([
+      ['puyogo-zh-patch'],
+      {},
+      function (__webpack_require__) {
+        try {
+          var modId = 258;
+          var orig = __webpack_require__.m && __webpack_require__.m[modId];
+          if (!orig) return;
+
+          var src = orig.toString();
+          if (src.indexOf('zh:{') !== -1) return;
+
+          var zhBlock =
+            'zh:{' +
+            'replaytitle:"ぷよ碁リプレイ",' +
+            'notsupported:"浏览器不支持<br>请使用支持 WebGL 的最新 Chrome 或 Safari",' +
+            'violation:"违反规则3<br>不能重复之前出现过的局面。<br>",' +
+            'violationreason1:"自杀前后局面相同。",' +
+            'violationreason2:t=>`与${t}手前的局面重复`,' +
+            'hashtag:"ぷよ碁,PuyoGo,punigo,ぷに碁",' +
+            'sharetext:(t,e,s)=>{let n=`[${x}路 Lv${w}]`;return e>s&&(n+=`以 ${e}-${s} 获胜`),e<s&&(n+=`以 ${e}-${s} 失败`),e===s&&(n+=`以 ${e}-${s} 平局`),t&&(n=`[${x}路]`,e>s&&(n+=`黑棋以 ${e}-${s} 获胜`),e<s&&(n+=`白棋以 ${e}-${s} 获胜`)),n},' +
+            'passed:"已过",' +
+            'humanresult:(t,e,s)=>{let n="";return 0===t?(n="白棋认输<br>",n+="黑棋获胜🎉"):1===t?(n="黑棋认输<br>",n+="白棋获胜🎉"):(n=`${e} - ${s}<br>`,n+=e>s?"黑棋获胜🎉":e<s?"白棋获胜🎉":"平局"),n},' +
+            'cpuresult:(t,e,s)=>{let n="";return 0===t?(n="白棋认输<br>",n+="你赢了🎉"):1===t?n="认输":(n=`${e} - ${s}<br>`,n+=e>s?"你赢了🎉":e<s?"你输了":"平局"),n},' +
+            'vshuman:"双人对战",' +
+            'mattaEnd:"已悔棋"' +
+            '},';
+
+          var patchedSrc = src.replace('en:{', zhBlock + 'en:{');
+          var patchedFactory = eval('(' + patchedSrc + ')');
+
+          __webpack_require__.m[modId] = function (module, exports, runtime) {
+            return patchedFactory(module, exports, runtime);
+          };
+        } catch (e) {
+          console.warn('[puyogo] zh patch failed', e);
+        }
+      }
+    ]);
+  }
+
+  function getHumanVsLabel(lang) {
+    if (lang === 'zh') return '双人对战';
+    if (lang === 'en') return 'vs Human';
+    return 'vs 人間';
+  }
+
+  function isHumanLevelValue(value) {
+    var v = String(value || '');
+    return v === '100' || v === '10';
+  }
+
+  function syncLevelButtonLabel(lang) {
+    var levelBtn = document.getElementById('level-menu-btn');
+    var levelSelect = document.getElementById('vs-choice');
+    if (!levelBtn || !levelSelect) return;
+
+    var v = levelSelect.value;
+    if (isHumanLevelValue(v)) {
+      var humanItem = document.querySelector('#level-menu [data-level="100"]') || document.querySelector('#level-menu [data-level="10"]');
+      levelBtn.textContent = (humanItem && humanItem.textContent) || getHumanVsLabel(lang);
+      return;
+    }
+
+    if (v) {
+      levelBtn.textContent = 'vs AI Lv' + v;
+    }
+  }
+
+  function buildLevelMenuFromSelect(lang) {
+    var menu = document.getElementById('level-menu');
+    var hiddenSelect = document.getElementById('vs-choice');
+    if (!menu || !hiddenSelect) return;
+
+    menu.innerHTML = '';
+
+    for (var i = 0; i < hiddenSelect.options.length; i++) {
+      var opt = hiddenSelect.options[i];
+      if (!opt) continue;
+
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dropdown-item';
+      btn.setAttribute('data-level', opt.value);
+
+      if (isHumanLevelValue(opt.value)) {
+        btn.setAttribute('data-i18n', 'vs_human');
+        btn.textContent = getHumanVsLabel(lang);
+      } else {
+        btn.textContent = opt.textContent;
+      }
+
+      li.appendChild(btn);
+      menu.appendChild(li);
+    }
+
+    applyShellI18n(lang);
+    syncLevelButtonLabel(lang);
+  }
+
+  function bindLevelMenu() {
+    var menu = document.getElementById('level-menu');
+    var btn = document.getElementById('level-menu-btn');
+    var hiddenSelect = document.getElementById('vs-choice');
+
+    if (!menu || !btn || !hiddenSelect) return;
+
+    menu.addEventListener('click', function (e) {
+      var item = e.target && e.target.closest && e.target.closest('[data-level]');
+      if (!item) return;
+
+      var level = item.getAttribute('data-level');
+      if (!level) return;
+
+      hiddenSelect.value = level;
+
+      var event = new Event('change', { bubbles: true });
+      hiddenSelect.dispatchEvent(event);
+
+      btn.textContent = item.textContent;
+    });
+
+    try {
+      var obs = new MutationObserver(function () {
+        buildLevelMenuFromSelect(window.__PUYOGO_LANG__ || 'ja');
+      });
+      obs.observe(hiddenSelect, { childList: true, subtree: true, attributes: true });
+    } catch (_) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var lang = window.__PUYOGO_LANG__ || 'ja';
+    applyShellI18n(lang);
+    bindLangMenu();
+    bindNewGameProxy();
+    buildLevelMenuFromSelect(lang);
+    bindLevelMenu();
+  });
+
+  installZhPatch();
+})();
+
+
+  // Replay controls
+  var replayPrevBtn = document.getElementById('replay-prev-btn');
+  var replayNextBtn = document.getElementById('replay-next-btn');
+  var replayResetBtn = document.getElementById('replay-reset-btn');
+  var replayAutoBtn = document.getElementById('replay-auto-btn');
+  var replayBackBtn = document.getElementById('replay-back-btn');
+  var replayShareIconBtn = document.getElementById('replay-share-icon-btn');
+  var replayEndReplayBtn = document.getElementById('replay-end-replay-btn');
+  var replayEndConfirmBtn = document.getElementById('replay-end-confirm-btn');
+  var replayEndPopupEl = document.getElementById('replayEndPopup');
+  var BootstrapModalCtor = (typeof bootstrap !== 'undefined' && bootstrap && bootstrap.Modal) ? bootstrap.Modal : (window.bootstrap && window.bootstrap.Modal ? window.bootstrap.Modal : null);
+  var replayEndModal = (BootstrapModalCtor && replayEndPopupEl) ? new BootstrapModalCtor(replayEndPopupEl) : null;
+  var replayEndBackdrop = null;
+  var autoplayInterval = null;
+  var replayCompletedShown = false;
+
+  function getReplayLang() {
+    var lang = window.__PUYOGO_LANG__ || 'ja';
+    if (lang !== 'en' && lang !== 'zh' && lang !== 'ja') return 'ja';
+    return lang;
+  }
+
+  function replayLabel(key, fallback) {
+    var labels = {
+      ja: { btn_auto: '自動', btn_stop: '停止' },
+      en: { btn_auto: 'Auto', btn_stop: 'Stop' },
+      zh: { btn_auto: '自动', btn_stop: '停止' }
+    };
+    var lang = getReplayLang();
+    return (labels[lang] && labels[lang][key]) || fallback;
+  }
+
+  function setReplayShareButtonLabel() {
+    if (!replayShareIconBtn) return;
+    var labels = {
+      ja: '共有',
+      en: 'Share',
+      zh: '分享'
+    };
+    var text = labels[getReplayLang()] || labels.ja;
+    replayShareIconBtn.setAttribute('aria-label', text);
+    replayShareIconBtn.title = text;
+  }
+
+  function getReplayTotalSteps() {
+    if (typeof window.getReplayTotalSteps === 'function') {
+      var live = Number(window.getReplayTotalSteps());
+      if (Number.isFinite(live)) {
+        window.__PUYOGO_REPLAY_TOTAL_STEPS__ = live;
+        return live;
+      }
+    }
+    var total = Number(window.__PUYOGO_REPLAY_TOTAL_STEPS__);
+    if (Number.isFinite(total)) return total;
+    var moves = window.__PUYOGO_REPLAY_MOVES__ || [];
+    return moves.length;
+  }
+
+  function stopReplayAuto() {
+    if (!autoplayInterval) return;
+    clearInterval(autoplayInterval);
+    autoplayInterval = null;
+    setReplayAutoLabel(false);
+  }
+
+  function showReplayEndModal() {
+    if (!replayEndPopupEl) return;
+    if (replayEndModal) {
+      replayEndModal.show();
+      return;
+    }
+    replayEndPopupEl.style.display = 'block';
+    replayEndPopupEl.classList.add('show');
+    replayEndPopupEl.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    if (!replayEndBackdrop) {
+      replayEndBackdrop = document.createElement('div');
+      replayEndBackdrop.className = 'modal-backdrop fade show';
+      document.body.appendChild(replayEndBackdrop);
+    }
+  }
+
+  function hideReplayEndModal() {
+    if (!replayEndPopupEl) return;
+    if (replayEndModal) {
+      replayEndModal.hide();
+      return;
+    }
+    replayEndPopupEl.classList.remove('show');
+    replayEndPopupEl.style.display = 'none';
+    replayEndPopupEl.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    if (replayEndBackdrop && replayEndBackdrop.parentNode) {
+      replayEndBackdrop.parentNode.removeChild(replayEndBackdrop);
+      replayEndBackdrop = null;
+    }
+  }
+
+  function maybeShowReplayEndModal() {
+    var currentStep = window.__PUYOGO_REPLAY_STEP__ || 0;
+    var totalSteps = getReplayTotalSteps();
+    if (currentStep >= totalSteps && totalSteps > 0 && !replayCompletedShown) {
+      replayCompletedShown = true;
+      showReplayEndModal();
+    }
+  }
+
+  function setReplayAutoLabel(isPlaying) {
+    if (!replayAutoBtn) return;
+    replayAutoBtn.textContent = isPlaying ? replayLabel('btn_stop', 'Stop') : replayLabel('btn_auto', 'Auto');
+  }
+
+  setReplayAutoLabel(false);
+  setReplayShareButtonLabel();
+
+  if (window.__PUYOGO_LANGCHANGE_HANDLER__) {
+    window.removeEventListener('puyogo:langchange', window.__PUYOGO_LANGCHANGE_HANDLER__);
+  }
+  window.__PUYOGO_LANGCHANGE_HANDLER__ = function() {
+    setReplayAutoLabel(!!autoplayInterval);
+    setReplayShareButtonLabel();
+    if (!window.__PUYOGO_REPLAY_MODE__) return;
+    var step = Number(window.__PUYOGO_REPLAY_STEP__ || 0);
+    if (typeof window.applyReplayStep === 'function') {
+      window.applyReplayStep(step);
+    }
+  };
+  window.addEventListener('puyogo:langchange', window.__PUYOGO_LANGCHANGE_HANDLER__);
+
+  if (replayBackBtn) {
+    replayBackBtn.onclick = function() {
+      stopReplayAuto();
+      var lang = window.__PUYOGO_LANG__ || 'ja';
+      var size = (window.__PUYOGO_REPLAY_PARAMS__ && window.__PUYOGO_REPLAY_PARAMS__.size) || new URLSearchParams(window.location.search).get('size') || '5';
+      var lv = (window.__PUYOGO_REPLAY_PARAMS__ && window.__PUYOGO_REPLAY_PARAMS__.lv) || new URLSearchParams(window.location.search).get('lv') || '1';
+      var prefix = '/';
+      if (lang && lang !== 'ja') prefix += lang + '/';
+      window.location.href = prefix + '?size=' + encodeURIComponent(size) + '&lv=' + encodeURIComponent(lv);
+    };
+  }
+
+  if (replayEndReplayBtn) {
+    replayEndReplayBtn.onclick = function() {
+      replayCompletedShown = false;
+      if (window.applyReplayStep) window.applyReplayStep(0);
+      hideReplayEndModal();
+    };
+  }
+
+  if (replayEndConfirmBtn) {
+    replayEndConfirmBtn.onclick = function() {
+      hideReplayEndModal();
+    };
+  }
+
+  if (replayPrevBtn) {
+    replayPrevBtn.onclick = function() {
+      var currentStep = window.__PUYOGO_REPLAY_STEP__ || 0;
+      if (currentStep > 0 && window.applyReplayStep) {
+        window.applyReplayStep(currentStep - 1);
+        replayCompletedShown = false;
+      }
+    };
+  }
+
+  if (replayNextBtn) {
+    replayNextBtn.onclick = function() {
+      var currentStep = window.__PUYOGO_REPLAY_STEP__ || 0;
+      var totalSteps = getReplayTotalSteps();
+      if (currentStep < totalSteps && window.applyReplayStep) {
+        window.applyReplayStep(currentStep + 1);
+        window.__PUYOGO_REPLAY_SUPPRESS_END_MODAL_ONCE__ = true;
+        setTimeout(function() {
+          window.__PUYOGO_REPLAY_SUPPRESS_END_MODAL_ONCE__ = false;
+        }, 0);
+        return;
+      }
+      if (window.__PUYOGO_REPLAY_SUPPRESS_END_MODAL_ONCE__) return;
+      maybeShowReplayEndModal();
+    };
+  }
+
+  if (replayResetBtn) {
+    replayResetBtn.onclick = function() {
+      if (window.applyReplayStep) {
+        window.applyReplayStep(0);
+      }
+      replayCompletedShown = false;
+    };
+  }
+
+  if (replayAutoBtn) {
+    replayAutoBtn.onclick = function() {
+      if (autoplayInterval) {
+        stopReplayAuto();
+      } else {
+        setReplayAutoLabel(true);
+        replayCompletedShown = false;
+        autoplayInterval = setInterval(function() {
+          var currentStep = window.__PUYOGO_REPLAY_STEP__ || 0;
+          var totalSteps = getReplayTotalSteps();
+          if (currentStep >= totalSteps) {
+            stopReplayAuto();
+            maybeShowReplayEndModal();
+          } else if (window.applyReplayStep) {
+            window.applyReplayStep(currentStep + 1);
+            maybeShowReplayEndModal();
+          }
+        }, 1000);
+      }
+    };
+  }
+
+  // Share popover above the share button with multiple social targets (X first).
+  function getResultShareI18n() {
+    var lang = getReplayLang();
+    var dict = {
+      ja: {
+        title: '共有',
+        x: 'X',
+        more: 'その他',
+        more_unavailable: '非対応',
+        whatsapp: 'WhatsApp',
+        facebook: 'Facebook',
+        telegram: 'Telegram',
+        reddit: 'Reddit',
+        weibo: 'Weibo',
+        email: 'メール',
+        copy: 'コピー',
+        copied: 'コピー済み'
+      },
+      en: {
+        title: 'Share',
+        x: 'X',
+        more: 'More',
+        more_unavailable: 'Unavailable',
+        whatsapp: 'WhatsApp',
+        facebook: 'Facebook',
+        telegram: 'Telegram',
+        reddit: 'Reddit',
+        weibo: 'Weibo',
+        email: 'Email',
+        copy: 'Copy',
+        copied: 'Copied'
+      },
+      zh: {
+        title: '分享',
+        x: 'X',
+        more: '更多',
+        more_unavailable: '不可用',
+        whatsapp: 'WhatsApp',
+        facebook: 'Facebook',
+        telegram: 'Telegram',
+        reddit: 'Reddit',
+        weibo: '微博',
+        email: '邮件',
+        copy: '复制',
+        copied: '已复制'
+      }
+    };
+    return dict[lang] || dict.ja;
+  }
+
+  function hideLegacyResultShareControls() {
+    var xButton = document.getElementById('twitter-share-button-result');
+    var shareDot = document.getElementById('result-share-dot');
+    var shareButton = document.getElementById('share-button-result');
+
+    if (xButton) {
+      xButton.style.display = 'none';
+      xButton.setAttribute('aria-hidden', 'true');
+      xButton.tabIndex = -1;
+    }
+    if (shareDot) {
+      shareDot.style.display = 'none';
+      shareDot.setAttribute('aria-hidden', 'true');
+    }
+    if (shareButton) {
+      shareButton.style.display = 'inline-flex';
+    }
+  }
+
+  function shareActionMarkup(action, iconText, extraClass) {
+    return (
+      '<button type="button" class="result-share-action ' + (extraClass || '') + '" data-share-action="' + action + '">' +
+        '<span class="result-share-icon result-share-icon-' + action + '" aria-hidden="true">' + iconText + '</span>' +
+        '<span class="result-share-label" data-share-label="' + action + '"></span>' +
+      '</button>'
+    );
+  }
+
+  function ensureResultSharePopover(shareButton, popoverId) {
+    var targetId = popoverId || 'result-share-popover';
+    var popover = document.getElementById(targetId);
+    if (popover) return popover;
+
+    popover = document.createElement('div');
+    popover.id = targetId;
+    popover.className = 'result-share-popover';
+    popover.setAttribute('aria-hidden', 'true');
+    popover.innerHTML =
+      '<div class="result-share-popover-card">' +
+        '<div class="result-share-popover-head">' +
+          '<span class="result-share-popover-title"></span>' +
+          '<button type="button" class="result-share-popover-close" aria-label="Close">\u00D7</button>' +
+        '</div>' +
+        '<div class="result-share-grid">' +
+          shareActionMarkup('x', 'X', 'is-priority') +
+          shareActionMarkup('whatsapp', 'WA', '') +
+          shareActionMarkup('facebook', 'f', '') +
+          shareActionMarkup('telegram', 'TG', '') +
+          shareActionMarkup('reddit', 'R', '') +
+          shareActionMarkup('weibo', 'WB', '') +
+          shareActionMarkup('email', '@', '') +
+          shareActionMarkup('copy', 'CP', '') +
+          shareActionMarkup('system', '\u22EF', '') +
+        '</div>' +
+      '</div>';
+
+    if (shareButton && shareButton.parentNode) {
+      shareButton.parentNode.appendChild(popover);
+    }
+    return popover;
+  }
+
+  function setResultSharePopoverOpen(popover, open) {
+    if (!popover) return;
+    if (open) {
+      popover.classList.add('is-open');
+      popover.setAttribute('aria-hidden', 'false');
+      return;
+    }
+    popover.classList.remove('is-open');
+    popover.setAttribute('aria-hidden', 'true');
+  }
+
+  function positionResultSharePopover(popover, anchorButton) {
+    if (!popover || !anchorButton) return;
+    if (popover.id !== 'result-share-popover') return;
+
+    var parent = popover.parentNode;
+    if (!parent || typeof parent.getBoundingClientRect !== 'function') return;
+
+    var parentRect = parent.getBoundingClientRect();
+    var anchorRect = anchorButton.getBoundingClientRect();
+
+    popover.style.left = '0px';
+    popover.style.right = 'auto';
+
+    var popoverRect = popover.getBoundingClientRect();
+    var popoverWidth = popoverRect.width || 0;
+    var parentWidth = parentRect.width || 0;
+    if (!popoverWidth || !parentWidth) return;
+
+    var anchorCenter = (anchorRect.left - parentRect.left) + (anchorRect.width / 2);
+    var desiredLeft = anchorCenter - (popoverWidth / 2);
+    var clampedLeft = Math.max(0, Math.min(desiredLeft, Math.max(0, parentWidth - popoverWidth)));
+    popover.style.left = clampedLeft + 'px';
+
+    var arrowX = anchorCenter - clampedLeft;
+    var arrowPadding = 18;
+    arrowX = Math.max(arrowPadding, Math.min(arrowX, popoverWidth - arrowPadding));
+    popover.style.setProperty('--share-popover-arrow-x', arrowX + 'px');
+  }
+
+  function readResultShareFallbackTitle() {
+    var resultTitle = document.getElementById('result-title');
+    if (resultTitle && resultTitle.textContent) {
+      return resultTitle.textContent.trim();
+    }
+    return document.title || 'PuyoGo';
+  }
+
+  function captureSharePayloadFromX(xShareHandler, xButton) {
+    var capturedHref = '';
+    var originalOpen = window.open;
+    try {
+      window.open = function(url) {
+        capturedHref = typeof url === 'string' ? url : '';
+        return null;
+      };
+      xShareHandler.call(xButton);
+    } catch (_) {
+    } finally {
+      window.open = originalOpen;
+    }
+    if (!capturedHref) return null;
+
+    try {
+      var parsed = new URL(capturedHref, window.location.origin);
+      return {
+        text: parsed.searchParams.get('text') || '',
+        url: parsed.searchParams.get('url') || '',
+        hashtags: parsed.searchParams.get('hashtags') || ''
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function readResultShareContext() {
+    var params = new URLSearchParams(window.location.search || '');
+    var size = params.get('size') || '';
+    var lv = params.get('lv') || '';
+    var vsMode = 'ai';
+    if (!size) {
+      var pathMatch = window.location.pathname.match(/\/(\d+)x\d+/);
+      if (pathMatch && pathMatch[1]) size = pathMatch[1];
+    }
+    var vsChoice = document.getElementById('vs-choice');
+    if (vsChoice && isHumanLevelValue(vsChoice.value)) vsMode = 'human';
+
+    var resultTitle = '';
+    var resultSubtitle = '';
+    var titleEl = document.getElementById('result-title');
+    var subtitleEl = document.getElementById('result-subtitle');
+    if (titleEl && titleEl.textContent) resultTitle = titleEl.textContent.trim();
+    if (subtitleEl && subtitleEl.textContent) resultSubtitle = subtitleEl.textContent.trim();
+
+    return {
+      size: size || '5',
+      lv: lv || '1',
+      vsMode: vsMode,
+      resultTitle: resultTitle,
+      resultSubtitle: resultSubtitle
+    };
+  }
+
+  function normalizeResultShareText(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function parseResultShareScore(subtitle) {
+    var normalized = normalizeResultShareText(subtitle);
+    var match = normalized.match(/(\d+)\s*:\s*(\d+)/);
+    if (!match) return null;
+    return {
+      blackText: match[1],
+      whiteText: match[2]
+    };
+  }
+
+  function resolveResultShareMode(ctx, lang, title, subtitle) {
+    var mode = (ctx && ctx.vsMode === 'human') ? 'human' : 'ai';
+    if (mode === 'human') return mode;
+
+    if (lang === 'zh') {
+      if (title === '黑方获胜' || title === '白方获胜' || subtitle === '白方选择认输' || subtitle === '黑方选择认输') {
+        return 'human';
+      }
+    }
+
+    if (lang === 'ja') {
+      if (title === '黒の勝ち' || title === '白の勝ち' || subtitle === '白が投了を選択' || subtitle === '黒が投了を選択') {
+        return 'human';
+      }
+    }
+
+    if (lang === 'en') {
+      if (title === 'Black wins' || title === 'White wins' || subtitle === 'White chose to resign' || subtitle === 'Black chose to resign') {
+        return 'human';
+      }
+    }
+
+    return mode;
+  }
+
+  function buildZhOptimizedShareText(ctx) {
+    var size = (ctx && ctx.size) ? String(ctx.size) : '5';
+    var lv = (ctx && ctx.lv) ? String(ctx.lv) : '1';
+    var title = normalizeResultShareText(ctx && ctx.resultTitle);
+    var subtitle = normalizeResultShareText(ctx && ctx.resultSubtitle);
+    var score = parseResultShareScore(subtitle);
+    var tail = '来复盘这盘，看看你能不能下出更优解👇';
+    var aiHead = '【噗尼围棋 ' + size + '路 Lv' + lv + '】';
+    var humanHead = '【噗尼围棋 ' + size + '路 双人对局】';
+    var mode = resolveResultShareMode(ctx, 'zh', title, subtitle);
+
+    if (mode === 'human') {
+      if (title === '黑方获胜' && subtitle === '白方选择认输') {
+        return humanHead + '白方认输，黑方获胜。 ' + tail;
+      }
+      if (title === '白方获胜' && subtitle === '黑方选择认输') {
+        return humanHead + '黑方认输，白方获胜。 ' + tail;
+      }
+      if (title === '黑方获胜' && score) {
+        return humanHead + '黑方以 ' + score.blackText + ':' + score.whiteText + ' 胜出。 ' + tail;
+      }
+      if (title === '白方获胜' && score) {
+        return humanHead + '白方以 ' + score.blackText + ':' + score.whiteText + ' 胜出。 ' + tail;
+      }
+      if (title === '平局') {
+        return humanHead + '平局，双方同数。 ' + tail;
+      }
+    }
+
+    if (title === '你赢了' && subtitle === 'AI 选择认输') {
+      return aiHead + '我把 AI 下到认输了！ ' + tail;
+    }
+    if (title === '你选择认输') {
+      return aiHead + '这局我先认输，欢迎来复盘指点。 ' + tail;
+    }
+    if (title === '你赢了' && score) {
+      return aiHead + '我以 ' + score.blackText + ':' + score.whiteText + ' 赢下 AI！ ' + tail;
+    }
+    if (title === '这局 AI 获胜' && score) {
+      return aiHead + '这局我以 ' + score.blackText + ':' + score.whiteText + ' 惜败，等你来破局。 ' + tail;
+    }
+    if (title === '平局') {
+      return aiHead + '这局打成平局，胜负只差一步。 ' + tail;
+    }
+
+    var fallback = aiHead + (title || '对局结束');
+    if (subtitle) fallback += '（' + subtitle + '）';
+    return fallback + ' ' + tail;
+  }
+
+  function buildJaOptimizedShareText(ctx) {
+    var size = (ctx && ctx.size) ? String(ctx.size) : '5';
+    var lv = (ctx && ctx.lv) ? String(ctx.lv) : '1';
+    var title = normalizeResultShareText(ctx && ctx.resultTitle);
+    var subtitle = normalizeResultShareText(ctx && ctx.resultSubtitle);
+    var score = parseResultShareScore(subtitle);
+    var tail = 'この一局をリプレイして、もっと良い一手を見つけてみてください👇';
+    var aiHead = '【ぷよ碁 ' + size + '路 Lv' + lv + '】';
+    var humanHead = '【ぷよ碁 ' + size + '路 対人戦】';
+    var mode = resolveResultShareMode(ctx, 'ja', title, subtitle);
+
+    if (mode === 'human') {
+      if (title === '黒の勝ち' && subtitle === '白が投了を選択') {
+        return humanHead + '白が投了、黒の勝ち。 ' + tail;
+      }
+      if (title === '白の勝ち' && subtitle === '黒が投了を選択') {
+        return humanHead + '黒が投了、白の勝ち。 ' + tail;
+      }
+      if (title === '黒の勝ち' && score) {
+        return humanHead + '黒が ' + score.blackText + ':' + score.whiteText + ' で勝利。 ' + tail;
+      }
+      if (title === '白の勝ち' && score) {
+        return humanHead + '白が ' + score.blackText + ':' + score.whiteText + ' で勝利。 ' + tail;
+      }
+      if (title === '引き分け') {
+        return humanHead + '引き分け、同数でした。 ' + tail;
+      }
+    }
+
+    if (title === 'あなたの勝ち' && subtitle === 'AIが投了を選択') {
+      return aiHead + 'AIを投了に追い込みました！ ' + tail;
+    }
+    if (title === 'あなたが投了を選択') {
+      return aiHead + 'この局面は私が投了。リプレイで改善点を探してみてください。 ' + tail;
+    }
+    if (title === 'あなたの勝ち' && score) {
+      return aiHead + 'AIに ' + score.blackText + ':' + score.whiteText + ' で勝利！ ' + tail;
+    }
+    if (title === '今回は相手の勝ち' && score) {
+      return aiHead + score.blackText + ':' + score.whiteText + ' で惜敗。あなたなら突破できる？ ' + tail;
+    }
+    if (title === '引き分け') {
+      return aiHead + '引き分け、勝負は紙一重。 ' + tail;
+    }
+
+    var fallback = aiHead + (title || '対局終了');
+    if (subtitle) fallback += '（' + subtitle + '）';
+    return fallback + ' ' + tail;
+  }
+
+  function buildEnOptimizedShareText(ctx) {
+    var size = (ctx && ctx.size) ? String(ctx.size) : '5';
+    var lv = (ctx && ctx.lv) ? String(ctx.lv) : '1';
+    var title = normalizeResultShareText(ctx && ctx.resultTitle);
+    var subtitle = normalizeResultShareText(ctx && ctx.resultSubtitle);
+    var score = parseResultShareScore(subtitle);
+    var tail = 'Review this game and see if you can find a better move 👇';
+    var aiHead = '[PuyoGo ' + size + 'x' + size + ' Lv' + lv + ']';
+    var humanHead = '[PuyoGo ' + size + 'x' + size + ' PvP]';
+    var mode = resolveResultShareMode(ctx, 'en', title, subtitle);
+
+    if (mode === 'human') {
+      if (title === 'Black wins' && subtitle === 'White chose to resign') {
+        return humanHead + ' White resigned, Black wins. ' + tail;
+      }
+      if (title === 'White wins' && subtitle === 'Black chose to resign') {
+        return humanHead + ' Black resigned, White wins. ' + tail;
+      }
+      if (title === 'Black wins' && score) {
+        return humanHead + ' Black won ' + score.blackText + ':' + score.whiteText + '. ' + tail;
+      }
+      if (title === 'White wins' && score) {
+        return humanHead + ' White won ' + score.blackText + ':' + score.whiteText + '. ' + tail;
+      }
+      if (title === 'Draw') {
+        return humanHead + ' Draw, both sides finished equal. ' + tail;
+      }
+    }
+
+    if (title === 'You win' && subtitle === 'AI chose to resign') {
+      return aiHead + ' I pushed the AI to resign! ' + tail;
+    }
+    if (title === 'You chose to resign') {
+      return aiHead + ' I resigned this one. Review the game and show a stronger line. ' + tail;
+    }
+    if (title === 'You win' && score) {
+      return aiHead + ' I beat the AI ' + score.blackText + ':' + score.whiteText + '! ' + tail;
+    }
+    if (title === 'AI wins' && score) {
+      return aiHead + ' I narrowly lost ' + score.blackText + ':' + score.whiteText + '. Can you crack this position? ' + tail;
+    }
+    if (title === 'Draw') {
+      return aiHead + ' Draw game. The margin was one move. ' + tail;
+    }
+
+    var fallback = aiHead + ' ' + (title || 'Game finished');
+    if (subtitle) fallback += ' (' + subtitle + ')';
+    return fallback + ' ' + tail;
+  }
+
+  function getResultShareLocaleConfig() {
+    var lang = getReplayLang();
+    var map = {
+      ja: {
+        replayTitle: 'ぷよ碁リプレイ',
+        hashtag: 'ぷよ碁,PuyoGo,punigo,ぷに碁',
+        text: function(ctx) {
+          return buildJaOptimizedShareText(ctx);
+        }
+      },
+      en: {
+        replayTitle: 'PuyoGo Replay',
+        hashtag: 'ぷよ碁,PuyoGo,punigo,ぷに碁',
+        text: function(ctx) {
+          return buildEnOptimizedShareText(ctx);
+        }
+      },
+      zh: {
+        replayTitle: '噗尼围棋复盘',
+        hashtag: 'ぷよ碁,PuyoGo,punigo,ぷに碁',
+        text: function(ctx) {
+          return buildZhOptimizedShareText(ctx);
+        }
+      }
+    };
+    return map[lang] || map.ja;
+  }
+
+  function isReplayShareMode() {
+    if (window.__PUYOGO_REPLAY_MODE__) return true;
+    try {
+      var qs = new URLSearchParams(window.location.search || '');
+      return qs.get('mode') === 'rp';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildReplayShareUrl() {
+    try {
+      var current = new URL(window.location.href);
+      var params = current.searchParams;
+      var replayParams = window.__PUYOGO_REPLAY_PARAMS__ || {};
+      var kf = params.get('kf') || replayParams.kf || '';
+      if (!kf) return current.href;
+
+      var shareUrl = new URL(current.origin + current.pathname);
+      shareUrl.searchParams.set('mode', 'rp');
+      shareUrl.searchParams.set('kf', kf);
+
+      var size = params.get('size') || replayParams.size || '';
+      var lv = params.get('lv') || replayParams.lv || '';
+      if (size) shareUrl.searchParams.set('size', size);
+      if (lv) shareUrl.searchParams.set('lv', lv);
+
+      if (params.has('v')) {
+        shareUrl.searchParams.set('v', params.get('v') || '2');
+      } else {
+        shareUrl.searchParams.set('v', '2');
+      }
+      return shareUrl.href;
+    } catch (_) {
+      return window.location.href;
+    }
+  }
+
+  function buildResultSharePayload(shareButton, xButton) {
+    var ctx = readResultShareContext();
+    var localeConfig = getResultShareLocaleConfig();
+    var replayMode = isReplayShareMode();
+    var payload = {
+      title: localeConfig.replayTitle || readResultShareFallbackTitle(),
+      text: localeConfig.text ? localeConfig.text(ctx) : readResultShareFallbackTitle(),
+      url: window.location.href,
+      hashtags: localeConfig.hashtag || ''
+    };
+
+    if (replayMode) {
+      payload.url = buildReplayShareUrl();
+    }
+
+    var xShareHandler = shareButton.__puyogoXShareHandler__;
+    if (typeof xShareHandler !== 'function') return payload;
+
+    var xPayload = captureSharePayloadFromX(xShareHandler, xButton);
+    if (!xPayload) return payload;
+
+    if (xPayload.url) {
+      if (!replayMode) {
+        payload.url = xPayload.url;
+      } else if (xPayload.url.indexOf('mode=rp') !== -1 && xPayload.url.indexOf('kf=') !== -1) {
+        payload.url = xPayload.url;
+      }
+    }
+
+    return payload;
+  }
+
+  function composeShareMessage(payload) {
+    var parts = [];
+    if (payload && payload.text) parts.push(payload.text.trim());
+    if (payload && payload.hashtags) {
+      var tags = payload.hashtags.split(',').map(function(tag) {
+        return tag.trim();
+      }).filter(Boolean);
+      if (tags.length) parts.push('#' + tags.join(' #'));
+    }
+    if (payload && payload.url) parts.push(payload.url.trim());
+    if (!parts.length) parts.push(window.location.href);
+    return parts.join(' ').trim();
+  }
+
+  function openShareWindow(url) {
+    if (!url) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject) {
+      var input = document.createElement('textarea');
+      input.value = text;
+      input.setAttribute('readonly', 'readonly');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.focus();
+      input.select();
+      try {
+        if (document.execCommand('copy')) {
+          resolve();
+        } else {
+          reject(new Error('copy failed'));
+        }
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(input);
+      }
+    });
+  }
+
+  function updateResultSharePopoverLabels(popover, xButton, hasSystemShare) {
+    if (!popover) return;
+    var i18n = getResultShareI18n();
+
+    var titleEl = popover.querySelector('.result-share-popover-title');
+    if (titleEl) titleEl.textContent = i18n.title;
+
+    var labelMap = {
+      x: i18n.x,
+      system: hasSystemShare ? i18n.more : i18n.more_unavailable,
+      whatsapp: i18n.whatsapp,
+      facebook: i18n.facebook,
+      telegram: i18n.telegram,
+      reddit: i18n.reddit,
+      weibo: i18n.weibo,
+      email: i18n.email,
+      copy: i18n.copy
+    };
+
+    var labels = popover.querySelectorAll('[data-share-label]');
+    for (var i = 0; i < labels.length; i++) {
+      var key = labels[i].getAttribute('data-share-label');
+      labels[i].textContent = labelMap[key] || key;
+    }
+
+    var systemBtn = popover.querySelector('[data-share-action="system"]');
+    if (systemBtn) {
+      systemBtn.disabled = !hasSystemShare;
+    }
+  }
+
+  function flashCopyDone(popover) {
+    if (!popover) return;
+    var i18n = getResultShareI18n();
+    var copyLabel = popover.querySelector('[data-share-label="copy"]');
+    if (!copyLabel) return;
+
+    copyLabel.textContent = i18n.copied;
+    clearTimeout(copyLabel.__copyTimer__);
+    copyLabel.__copyTimer__ = setTimeout(function() {
+      copyLabel.textContent = getResultShareI18n().copy;
+    }, 1200);
+  }
+
+  function handleShareAction(action, shareButton, xButton, popover, event) {
+    if (!action || !shareButton || !xButton) return;
+    var payload = buildResultSharePayload(shareButton, xButton);
+    var nativeShareHandler = shareButton.__puyogoNativeShareHandler__;
+    var shareUrl = payload.url || window.location.href;
+    var shareText = composeShareMessage(payload);
+    var textOnly = payload.text || readResultShareFallbackTitle();
+    var hashText = (payload.hashtags || '').split(',').map(function(tag) {
+      return tag.trim();
+    }).filter(Boolean).join(',');
+
+    if (action === 'x') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow(
+        'https://x.com/intent/tweet?text=' + encodeURIComponent(textOnly) +
+        '&hashtags=' + encodeURIComponent(hashText) +
+        '&url=' + encodeURIComponent(shareUrl)
+      );
+      return;
+    }
+
+    if (action === 'system') {
+      setResultSharePopoverOpen(popover, false);
+      if (typeof navigator.share === 'function') {
+        var tags = hashText ? hashText.split(',').map(function(tag) { return '#' + tag; }).join(' ') : '';
+        var systemText = textOnly + (tags ? ' ' + tags : '');
+        navigator.share({
+          title: payload.title || readResultShareFallbackTitle(),
+          text: systemText,
+          url: shareUrl
+        }).catch(function() {});
+        return;
+      }
+      if (typeof nativeShareHandler === 'function') {
+        return nativeShareHandler.call(shareButton, event);
+      }
+      return;
+    }
+
+    var encodedUrl = encodeURIComponent(shareUrl);
+    var encodedText = encodeURIComponent(shareText);
+    var encodedTitle = encodeURIComponent(payload.text || payload.title || document.title || 'PuyoGo');
+
+    if (action === 'facebook') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl);
+      return;
+    }
+
+    if (action === 'whatsapp') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow('https://wa.me/?text=' + encodedText);
+      return;
+    }
+
+    if (action === 'telegram') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow('https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedText);
+      return;
+    }
+
+    if (action === 'reddit') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow('https://www.reddit.com/submit?url=' + encodedUrl + '&title=' + encodedTitle);
+      return;
+    }
+
+    if (action === 'weibo') {
+      setResultSharePopoverOpen(popover, false);
+      openShareWindow('https://service.weibo.com/share/share.php?url=' + encodedUrl + '&title=' + encodedText);
+      return;
+    }
+
+    if (action === 'email') {
+      setResultSharePopoverOpen(popover, false);
+      var subject = encodeURIComponent(payload.title || 'PuyoGo');
+      var body = encodeURIComponent((payload.text ? payload.text + '\n\n' : '') + shareUrl);
+      window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+      return;
+    }
+
+    if (action === 'copy') {
+      copyTextToClipboard(shareUrl).then(function() {
+        flashCopyDone(popover);
+      }).catch(function() {});
+    }
+  }
+
+  function bindResultSharePopover() {
+    var shareButton = document.getElementById('share-button-result');
+    var xButton = document.getElementById('twitter-share-button-result');
+    if (!shareButton || !xButton) return false;
+
+    var xShareHandler = xButton.onclick;
+    if (typeof xShareHandler !== 'function') return false;
+
+    var nativeShareHandler = (typeof shareButton.onclick === 'function' && navigator.share) ? shareButton.onclick : null;
+    shareButton.__puyogoXShareHandler__ = xShareHandler;
+    shareButton.__puyogoNativeShareHandler__ = nativeShareHandler;
+
+    var popover = ensureResultSharePopover(shareButton);
+    updateResultSharePopoverLabels(popover, xButton, !!nativeShareHandler);
+
+    if (!shareButton.__puyogoSharePopoverBound__) {
+      var closePopover = function() {
+        setResultSharePopoverOpen(popover, false);
+      };
+
+      shareButton.onclick = function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        hideLegacyResultShareControls();
+        updateResultSharePopoverLabels(popover, xButton, !!shareButton.__puyogoNativeShareHandler__);
+        positionResultSharePopover(popover, shareButton);
+        var isOpen = popover.classList.contains('is-open');
+        setResultSharePopoverOpen(popover, !isOpen);
+        if (!isOpen) {
+          positionResultSharePopover(popover, shareButton);
+          var focusTarget = popover.querySelector('[data-share-action="x"]');
+          if (focusTarget) focusTarget.focus();
+        }
+      };
+
+      var closeBtn = popover.querySelector('.result-share-popover-close');
+      if (closeBtn) {
+        closeBtn.onclick = function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          closePopover();
+        };
+      }
+
+      var grid = popover.querySelector('.result-share-grid');
+      if (grid) {
+        grid.onclick = function(event) {
+          var actionBtn = event.target && event.target.closest ? event.target.closest('[data-share-action]') : null;
+          if (!actionBtn) return;
+          if (actionBtn.disabled) return;
+          event.preventDefault();
+          event.stopPropagation();
+          var action = actionBtn.getAttribute('data-share-action');
+          handleShareAction(action, shareButton, xButton, popover, event);
+        };
+      }
+
+      popover.addEventListener('click', function(event) {
+        event.stopPropagation();
+      });
+
+      document.addEventListener('click', function(event) {
+        if (!popover.classList.contains('is-open')) return;
+        if (popover.contains(event.target)) return;
+        if (shareButton.contains(event.target)) return;
+        closePopover();
+      });
+
+      window.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') closePopover();
+      });
+
+      window.addEventListener('resize', function() {
+        if (!popover.classList.contains('is-open')) return;
+        positionResultSharePopover(popover, shareButton);
+      });
+
+      window.addEventListener('puyogo:langchange', function() {
+        updateResultSharePopoverLabels(popover, xButton, !!shareButton.__puyogoNativeShareHandler__);
+        if (popover.classList.contains('is-open')) {
+          positionResultSharePopover(popover, shareButton);
+        }
+      });
+
+      shareButton.__puyogoSharePopoverBound__ = true;
+      shareButton.__puyogoCloseSharePopover__ = closePopover;
+    }
+
+    return true;
+  }
+
+  function bindReplaySharePopover() {
+    if (!replayShareIconBtn) return true;
+
+    var sourceShareButton = document.getElementById('share-button-result');
+    var xButton = document.getElementById('twitter-share-button-result');
+    if (!sourceShareButton || !xButton) return false;
+
+    var xShareHandler = sourceShareButton.__puyogoXShareHandler__ || xButton.onclick;
+    if (typeof xShareHandler !== 'function') return false;
+    sourceShareButton.__puyogoXShareHandler__ = xShareHandler;
+
+    if (!Object.prototype.hasOwnProperty.call(sourceShareButton, '__puyogoNativeShareHandler__')) {
+      sourceShareButton.__puyogoNativeShareHandler__ = (typeof sourceShareButton.onclick === 'function' && navigator.share) ? sourceShareButton.onclick : null;
+    }
+
+    var popover = ensureResultSharePopover(replayShareIconBtn, 'replay-share-popover');
+    var hasSystemShare = (typeof navigator.share === 'function') || !!sourceShareButton.__puyogoNativeShareHandler__;
+    updateResultSharePopoverLabels(popover, xButton, hasSystemShare);
+
+    if (!replayShareIconBtn.__puyogoSharePopoverBound__) {
+      var closePopover = function() {
+        setResultSharePopoverOpen(popover, false);
+      };
+
+      replayShareIconBtn.onclick = function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        hideLegacyResultShareControls();
+        var hasSystem = (typeof navigator.share === 'function') || !!sourceShareButton.__puyogoNativeShareHandler__;
+        updateResultSharePopoverLabels(popover, xButton, hasSystem);
+        var isOpen = popover.classList.contains('is-open');
+        setResultSharePopoverOpen(popover, !isOpen);
+        if (!isOpen) {
+          var focusTarget = popover.querySelector('[data-share-action="x"]');
+          if (focusTarget) focusTarget.focus();
+        }
+      };
+
+      var closeBtn = popover.querySelector('.result-share-popover-close');
+      if (closeBtn) {
+        closeBtn.onclick = function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          closePopover();
+        };
+      }
+
+      var grid = popover.querySelector('.result-share-grid');
+      if (grid) {
+        grid.onclick = function(event) {
+          var actionBtn = event.target && event.target.closest ? event.target.closest('[data-share-action]') : null;
+          if (!actionBtn) return;
+          if (actionBtn.disabled) return;
+          event.preventDefault();
+          event.stopPropagation();
+          var action = actionBtn.getAttribute('data-share-action');
+          handleShareAction(action, sourceShareButton, xButton, popover, event);
+        };
+      }
+
+      popover.addEventListener('click', function(event) {
+        event.stopPropagation();
+      });
+
+      document.addEventListener('click', function(event) {
+        if (!popover.classList.contains('is-open')) return;
+        if (popover.contains(event.target)) return;
+        if (replayShareIconBtn.contains(event.target)) return;
+        closePopover();
+      });
+
+      window.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') closePopover();
+      });
+
+      window.addEventListener('puyogo:langchange', function() {
+        var hasSystem = (typeof navigator.share === 'function') || !!sourceShareButton.__puyogoNativeShareHandler__;
+        updateResultSharePopoverLabels(popover, xButton, hasSystem);
+      });
+
+      replayShareIconBtn.__puyogoSharePopoverBound__ = true;
+      replayShareIconBtn.__puyogoCloseSharePopover__ = closePopover;
+    }
+
+    return true;
+  }
+
+  function startResultShareObserver() {
+    if (window.__PUYOGO_RESULT_SHARE_OBSERVER__) return;
+
+    var popup = document.getElementById('resultPopup');
+    var shareButton = document.getElementById('share-button-result');
+    var xButton = document.getElementById('twitter-share-button-result');
+    if (!popup || !shareButton || !xButton || typeof MutationObserver === 'undefined') return;
+
+    var observer = new MutationObserver(function() {
+      hideLegacyResultShareControls();
+      var popover = document.getElementById('result-share-popover');
+      if (popover && !popup.classList.contains('show')) {
+        setResultSharePopoverOpen(popover, false);
+      }
+    });
+    observer.observe(popup, { attributes: true, attributeFilter: ['class', 'style'] });
+    observer.observe(shareButton, { attributes: true, attributeFilter: ['class', 'style'] });
+    observer.observe(xButton, { attributes: true, attributeFilter: ['class', 'style'] });
+    window.__PUYOGO_RESULT_SHARE_OBSERVER__ = observer;
+  }
+
+  function initResultSharePopover() {
+    hideLegacyResultShareControls();
+    startResultShareObserver();
+
+    var retries = 0;
+    var timer = setInterval(function() {
+      retries += 1;
+      hideLegacyResultShareControls();
+      var resultReady = bindResultSharePopover();
+      var replayReady = bindReplaySharePopover();
+      if ((resultReady && replayReady) || retries >= 120) {
+        clearInterval(timer);
+      }
+    }, 250);
+  }
+
+  if (document.readyState === 'complete') {
+    initResultSharePopover();
+  } else {
+    window.addEventListener('load', initResultSharePopover, { once: true });
+  }
